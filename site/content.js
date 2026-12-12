@@ -96,6 +96,7 @@ window.CONTENT = {
 <ul>
 <li><b>Meta:</b> los brawlers y estrategias que mejor funcionan ahora mismo.</li>
 <li><b>Counter:</b> brawler que gana con facilidad a otro concreto.</li>
+<li><b>Bot:</b> cuenta sin perfil real: no existe, o tiene nivel 1, 0 copas y ningún historial. La mayoría se llaman «Brawler», pero en copas bajas (menos de ~800) también los hay con otros nombres, como anuncios de canales de Telegram. Copa a Copa comprueba el perfil de cada «Brawler» y de todos los jugadores de tus partidas en lobbies de menos de 1000 copas; no juzga a nadie por cómo juega. Los bots no entran en las medias de nivel ni en los counters.</li>
 <li><b>Tanque, asesino, francotirador, lanzador, apoyo, controlador:</b> las clases de brawler según su papel.</li>
 <li><b>Peel:</b> proteger a un compañero apartando o frenando al enemigo que va a por él.</li>
 <li><b>Ciclar el súper:</b> cargar y usar el súper una y otra vez, por ejemplo atacando a objetivos fáciles.</li>
@@ -207,6 +208,7 @@ window.CONTENT = {
         body: `
 <ul>
 <li><b>Meta:</b> the brawlers and strategies that work best right now.</li>
+<li><b>Bot:</b> an account with no real profile: it doesn't exist, or it's level 1 with 0 trophies and no battle log. Most are named “Brawler”, but in low trophies (under ~800) some have other names, like Telegram channel ads. Copa a Copa checks every “Brawler” profile and every player in your games in lobbies under 1,000 trophies; nobody is judged by how they play. Bots are left out of level averages and counters.</li>
 <li><b>Counter:</b> a brawler that easily beats a specific other one.</li>
 <li><b>Tank, assassin, marksman, artillery, support, controller:</b> brawler classes by role.</li>
 <li><b>Peel:</b> protecting a teammate by pushing back or slowing the enemy chasing them.</li>

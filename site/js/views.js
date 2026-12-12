@@ -196,7 +196,7 @@ function summary(list) {
   const brs = [...group(list, b => b.br?.name)].sort((a, b) => b[1].length - a[1].length);
   return { n: list.length, wr: winPct(list), tc: avgTc(list), perDay: list.length / days, top4: solo.length ? Math.round(solo.filter(b => b.rank <= 4).length / solo.length * 100) : null, mode: modes[0]?.[0], br: brs[0]?.[0] };
 }
-const hbar = (label, p, val, n, pre = "") => { const h = /^<a class="blink" href="(#brawler-[^"]+)"/.exec(pre || ""); return `<div class="hb"><span class="l" title="${esc(label)}">${pre}${h ? `<a class="blink" href="${h[1]}">${esc(label)}</a>` : esc(label)}</span><div class="bar"><i class="${p >= 55 ? "hi" : p >= 45 ? "mid" : "lo"}" style="width:${Math.max(2, p)}%"></i></div><span class="v">${val}${n === "" || n == null ? "" : ` <small>· ${n}</small>`}</span></div>`; };
+const hbar = (label, p, val, n, pre = "") => { const h = /^<a class="blink" href="(#brawler-[^"]+)"/.exec(pre || ""); const few = typeof n === "number" && n < 5; return `<div class="hb${few ? " few" : ""}"${few ? ` title="${L() === "es" ? "Pocas partidas: tómalo con cautela" : "Few games: take it with caution"}"` : ""}><span class="l" title="${esc(label)}">${pre}${h ? `<a class="blink" href="${h[1]}">${esc(label)}</a>` : esc(label)}</span><div class="bar"><i class="${p >= 55 ? "hi" : p >= 45 ? "mid" : "lo"}" style="width:${Math.max(2, p)}%"></i></div><span class="v">${val}${n === "" || n == null ? "" : ` <small>· ${n}</small>`}</span></div>`; };
 
 
 // ───────── enfrentamientos de la comunidad (brawler contra brawler) ─────────
@@ -235,7 +235,7 @@ function botsBlock(list) {
   const tot = list.reduce((a, b) => a + (b.bot?.[0] || 0) + (b.lo?.[2] || 0), 0), nb = list.reduce((a, b) => a + (b.bot?.[0] || 0), 0);
   const sd = list.filter(b => /showdown/i.test(modeOf(b) || "")), sdb = sd.filter(b => b.bot?.[0] > 0);
   const withB = winPct(wb), noB = list.filter(b => !b.bot?.[0]);
-  return `<div class="note" style="margin-top:14px"><b class="ihead">${ui("bot")} ${t("botsT")}</b><p class="small" style="margin:4px 0 0">${t("botsLine", { p: Math.round(wb.length / list.length * 100), r: Math.round(nb / Math.max(1, tot) * 100), sd: sd.length ? Math.round(sdb.length / sd.length * 100) : 0 })} ${noB.length >= 5 ? t("botsWr", { a: withB, b: winPct(noB) }) : ""}</p><p class="muted small" style="margin:4px 0 0">${t("botsHow")}</p></div>`;
+  return `<div class="note" style="margin-top:14px"><b class="ihead">${ui("bot")} ${t("botsT")}</b><p class="small" style="margin:4px 0 0">${t("botsLine", { p: Math.round(wb.length / list.length * 100), r: Math.round(nb / Math.max(1, tot) * 100), sd: sd.length ? Math.round(sdb.length / sd.length * 100) : 0 })} ${noB.length >= 5 ? t("botsWr", { a: withB, b: winPct(noB) }) : ""}</p><p class="small" style="margin:4px 0 0"><a class="blink" href="#guia-glosario">${L() === "es" ? "¿Qué cuenta como bot?" : "What counts as a bot?"}</a></p></div>`;
 }
 function rivalTips(list, { gP, hard, avgW }) {
   const tips = [];
@@ -291,7 +291,7 @@ function rivalsBox(sel) {
   const avgW = winPct(withLo), hard = lst(vs).filter(x => x.wr < avgW).sort((a, b) => a.wr - b.wr || b.n - a.n).slice(0, 6), easy = lst(vs).filter(x => x.wr >= avgW).sort((a, b) => b.wr - a.wr || b.n - a.n).slice(0, 6), mates = lst(wi).sort((a, b) => b.wr - a.wr || b.n - a.n).slice(0, 6);
   const brRow = x => hbar(pretty(x.name), x.wr, x.wr + " %", x.n, brLink({ name: x.name }, brImg({ name: x.name }, 22)));
   const L3 = { s: t("rivStronger"), e: t("rivEven"), w: t("rivWeaker") }, P3 = { s: t("rivOutPw"), e: t("rivEvenPw"), w: t("rivUpPw") }, R3 = { s: t("rivHigherR"), e: t("rivSameR"), w: t("rivLowerR") };
-  return `<div class="box" style="margin-top:20px"><h3>${t("rivT")}</h3><p class="muted small">${t("rivIntro", { n: withLo.length })}</p>
+  return `<div class="box" style="margin-top:20px"><h3>${t("rivT")}</h3><p class="muted small">${t("rivIntro", { n: withLo.length, s: sinceNote() })}</p>
     <div class="rivg">
       ${tro.length ? `<div><h4>${ui("trophy")} ${t("rivTrophy")}</h4><p class="cmpv"><span>${t("you")}: <b>${fmt(avgMeT)}</b></span><span>${t("rivals")}: <b>${fmt(avgOppT)}</b></span></p>${bars(gT, L3)}<p class="muted small">${t("rivTrophyNote")}</p></div>` : ""}
       ${pwr.length ? `<div><h4>${ui("bolt")} ${t("rivPower")}</h4><p class="cmpv"><span>${t("you")}: <b>${avgMeP}</b></span><span>${t("rivals")}: <b>${avgOppP}</b></span></p>${bars(gP, P3)}<p class="muted small">${t("rivPowerNote")}</p></div>` : ""}
@@ -327,7 +327,7 @@ function vAnalisis() {
   const head = `<div class="row"><h2 style="margin:0">${t("analysis")}</h2><div class="seg" role="group" aria-label="${t("period")}">${[7, 14, 30].map(n => `<button class="chip" data-per="${n}" aria-pressed="${String(settings.period || 7) === String(n)}">${t("dN", { n })}</button>`).join("")}<button class="chip" data-per="all" aria-pressed="${settings.period === "all"}">${esc(t("dAll", { n: spanDays }))}</button></div></div>`;
   const es = L() === "es";
   const typeRow = `<div class="seg atype" role="group" aria-label="${es ? "Tipo de partida" : "Game type"}">${[["all", es ? "Todas" : "All"], ["trophy", es ? "Copas" : "Trophies"], ["ranked", es ? "Clasificatoria" : "Ranked"]].map(([k, l]) => `<button class="chip" data-atype="${k}" aria-pressed="${aT === k}">${l}</button>`).join("")}</div>`;
-  const botRow = typeRow + `<div class="row botrow"><button class="chip" id="noBots" aria-pressed="${noBots}">${ui("bot", 16)} ${t("noBotsBtn")}</button><span class="muted small">${noBots ? t("noBotsOn", { n: all.length }) : t("noBotsOff")}</span></div>`;
+  const botRow = typeRow + `<div class="row botrow"><button class="chip" id="noBots" aria-pressed="${noBots}">${ui("bot", 16)} ${t("noBotsBtn")}</button><span class="muted small">${noBots ? t("noBotsOn", { n: all.length, s: sinceNote() }) : t("noBotsOff")}</span></div>`;
   if (!sel.length) return head + typeRow + `<div class="empty">${t("noBattles")}</div>`;
   const s = summary(sel);
   const modes = [...group(sel, modeOf)].filter(([, a]) => a.length >= 3).map(([m, a]) => ({ m, a, wr: winPct(a) })).sort((x, y) => y.a.length - x.a.length);
@@ -449,7 +449,8 @@ function vAnalisis() {
     </div>
   </div>
   ${rivalsBox(sel)}
-  ${favs().length ? `<div class="box" style="margin-top:20px"><h3>${t("compareTitle")}</h3>${cmp}</div>` : ""}`;
+  ${favs().length ? `<div class="box" style="margin-top:20px"><h3>${t("compareTitle")}</h3>${cmp}</div>` : ""}
+  <p class="muted small" style="margin-top:14px">⚠ ${L() === "es" ? "= menos de 5 partidas: tómalo con cautela." : "= fewer than 5 games: take it with caution."}</p>`;
 }
 async function loadOther(tag) {
   const id = encodeURIComponent(tag.replace("#", "")), dir = "data/" + id + "/";

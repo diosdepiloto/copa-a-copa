@@ -605,3 +605,4 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .brtbl .cell-i{display:flex;align-items:center;gap:8px;min-width:0}
 .brtbl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:7.5em}
 @media(max-width:600px){.hide-m{display:none}.brtbl{font-size:14px}}
+.hb.few{opacity:.5}.hb.few .v small::after{content:" ⚠"}
