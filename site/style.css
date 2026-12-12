@@ -665,3 +665,28 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .btabs .chip{background:var(--track);border:0;border-radius:99px;color:inherit}
 @media(max-width:600px){.btabs{gap:6px}.btabs .chip{padding:0 11px;font-size:13.5px;min-height:36px}}
 .btabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.btabs::-webkit-scrollbar{display:none}.btabs .chip{flex:none;white-space:nowrap}
+/* Counters en dos columnas compactas */
+.cn2{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:10px}
+.cn2 h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.cnr{display:flex;align-items:center;gap:8px;padding:4px 0;text-decoration:none;color:var(--ink);min-width:0;border-bottom:1px solid var(--line)}
+.cnr:last-child{border-bottom:0}
+.cnr img{flex:none;border-radius:7px}
+.cnr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
+.cnr b{flex:none;font-size:13px}
+@media(max-width:600px){.cn2{gap:6px 10px}.cnr span{font-size:13px}.cnr b{font-size:12px}}
+/* Duelos: etiquetas, barra de reparto y grupos ligeros */
+.dchips{gap:6px;margin-bottom:12px}.dchips .pchip{font-size:12.5px;font-weight:700;padding:4px 9px}.dchips b{font-weight:900}
+.dsplit{display:flex;height:22px;border-radius:99px;overflow:hidden;gap:2px}
+.dsplit i{display:grid;place-items:center;min-width:24px}
+.dsplit i span{font-size:11.5px;font-weight:900;color:#141b3a}
+.dsplit i.w,.dleg i.w{background:var(--g)}.dsplit i.t,.dleg i.t{background:var(--y)}.dsplit i.l,.dleg i.l{background:var(--p)}
+.dsplit i.l span{color:#fff}
+.dleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 4px}
+.dleg span{display:inline-flex;align-items:center;gap:5px}
+.dleg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.combat .dgrp{margin-top:14px;padding-left:10px;border-left-width:4px}
+.combat .dgrp h4{margin:0 0 8px;font-size:14.5px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px}
+.combat .dsub{font-weight:600;flex-basis:100%}
+.combat .duels{gap:4px 6px}
+.combat .duel{width:40px}
+.wtips li{font-size:14px}

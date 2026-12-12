@@ -220,10 +220,10 @@ function countersBox(name) {
   const m = MU(); if (m === undefined) return ""; if (!m) return "";
   const ty = ptype(), c = countersOf(name, ty);
   if (!c.bad.length) return "";
-  const row = x => hbar(pretty(x.name), Math.round(x.wr), x.wr + " %", x.n, brLink({ name: x.name }, brImg({ name: x.name }, 22)));
-  return `<div class="box" style="margin-top:20px"><div class="row"><h3 style="margin:0">${t("cntT", { b: esc(pretty(name)) })}</h3>${ptypeSeg()}</div>
-    <div class="rivg"><div><h4>${ui("down")} ${t("cntBad")}</h4>${c.bad.map(row).join("")}</div><div><h4>${ui("up")} ${t("cntGood")}</h4>${c.good.map(row).join("")}</div></div>
-    <p class="muted small">${t("cntNote", { d: m.days || 7 })}</p></div>`;
+  const row = (x, cls) => `<a class="cnr" href="#brawler-${brId({ name: x.name })}" title="${esc(pretty(x.name))} · ${fmt(x.n)} ${t("gamesN")}">${brImg({ name: x.name }, 28)}<span>${esc(pretty(x.name))}</span><b class="${cls}">${fmt1(x.wr)}%</b></a>`;
+  return `<div class="box cntbox" style="margin-top:20px"><div class="row"><h3 style="margin:0">${t("cntT", { b: esc(pretty(name)) })}</h3>${ptypeSeg()}</div>
+    <div class="cn2"><div><h4>${ui("down", 18)} ${t("cntBad")}</h4>${c.bad.map(x => row(x, "neg")).join("")}</div><div><h4>${ui("up", 18)} ${t("cntGood")}</h4>${c.good.map(x => row(x, "pos")).join("")}</div></div>
+    <p class="muted small" style="margin:10px 0 0">${t("cntNote", { d: m.days || 7 })}</p></div>`;
 }
 
 // ───────── tus rivales: nivel del lobby, counters y compañeros ─────────
