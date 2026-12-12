@@ -251,8 +251,8 @@ function rivalTips(list, { gP, hard, avgW }) {
     const myB = mine[0], c = muWr(myB, h.name);
     const alt = beatersOf(h.name, "all").filter(x => x.name !== UP(myB) && brawlers().some(y => UP(y.name) === x.name)).slice(0, 2);
     const altTxt = alt.length ? " " + t("tipAlt", { l: alt.map(x => `${brN(x.name, esc(pretty(x.name)))} (${Math.round(x.wr)} %)`).join(", ") }) : "";
-    if (c && c.n >= 60 && c.wr < 49) tips.push({ i: ui("down", 26), h: t("tipCntH", { e: esc(pretty(h.name)) }), b: t("tipCntYes", { b: brN(myB, esc(pretty(myB))), e: brN(h.name, esc(pretty(h.name))), p: winPct(mine[1]), n: mine[1].length, c: c.wr, cn: fmt(c.n) }) + altTxt });
-    else if (c && c.n >= 60) tips.push({ i: ui("luck", 26), h: t("tipCntH", { e: esc(pretty(h.name)) }), b: t("tipCntNo", { b: brN(myB, esc(pretty(myB))), e: brN(h.name, esc(pretty(h.name))), p: winPct(mine[1]), n: mine[1].length, c: c.wr, cn: fmt(c.n) }) });
+    if (c && c.n >= 60 && c.wr < 49) tips.push({ i: ui("down", 26), h: t("tipCntH", { e: esc(pretty(h.name)) }), b: t("tipCntYes", { b: brN(myB, esc(pretty(myB))), e: brN(h.name, esc(pretty(h.name))), p: winPct(mine[1]), n: mine[1].length, c: fmt1(c.wr), cn: fmt(c.n) }) + altTxt });
+    else if (c && c.n >= 60) tips.push({ i: ui("luck", 26), h: t("tipCntH", { e: esc(pretty(h.name)) }), b: t("tipCntNo", { b: brN(myB, esc(pretty(myB))), e: brN(h.name, esc(pretty(h.name))), p: winPct(mine[1]), n: mine[1].length, c: fmt1(c.wr), cn: fmt(c.n) }) });
   }
   // 3. clasificatoria: a quién vetar
   const rk = list.filter(b => b.type === "soloRanked");
