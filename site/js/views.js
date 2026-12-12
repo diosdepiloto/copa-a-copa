@@ -825,7 +825,7 @@ function retosBox(wins, tc, evs, tb) {
   if (rk7) { const rw = tb.filter(b => b.type === "soloRanked" && isWin(b)).length; list.push({ i: ui("rank", 26), t: es ? "2 victorias en clasificatoria" : "2 ranked wins", v: Math.min(rw, 2), g: 2 }); }
   const L2 = list.filter(Boolean), done = L2.filter(x => x.v >= x.g).length;
   return `<div class="box retos" style="margin-top:20px"><div class="row"><h3 style="margin:0">${es ? "Retos de hoy" : "Today's challenges"}</h3><span class="muted small">${done}/${L2.length} · ${es ? "se marcan solos" : "tick themselves"}</span></div>
-    <div class="rgrid">${L2.map(x => { const ok = x.v >= x.g, p = Math.round(x.v / x.g * 100); return `<div class="rc${ok ? " ok" : ""}"${x.h ? ` title="${esc(x.h)}"` : ""}>
+    <div class="rgrid" style="--n:${L2.length}">${L2.map(x => { const ok = x.v >= x.g, p = Math.round(x.v / x.g * 100); return `<div class="rc${ok ? " ok" : ""}"${x.h ? ` title="${esc(x.h)}"` : ""}>
       <div class="rtop"><span class="ric">${x.i || ""}</span><b>${x.br ? brLink(x.br, esc(x.t)) : esc(x.t)}</b>${ok ? `<span class="rok" aria-label="${es ? "hecho" : "done"}">✓</span>` : ""}</div>
       <div class="rbot">${x.g > 1 ? `<div class="bar"><i style="width:${p}%"></i></div><small>${fmt(x.v)}/${fmt(x.g)}</small>` : `<small>${ok ? (es ? "¡Conseguido!" : "Done!") : esc(x.h || (es ? "Pendiente" : "Pending"))}</small>`}</div></div>`; }).join("")}</div></div>`;
 }

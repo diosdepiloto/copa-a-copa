@@ -690,3 +690,15 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .combat .duels{gap:4px 6px}
 .combat .duel{width:40px}
 .wtips li{font-size:14px}
+.sbig.wide{grid-column:span 2}@media(max-width:480px){.sbig.wide{grid-column:1/-1}}
+/* Retos en una sola fila (ordenador) y tres por fila (móvil) */
+.retos .rgrid{grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:8px}
+.retos .rc{padding:8px 10px;gap:6px;border-radius:12px}
+.retos .rc .ric,.retos .rc .ric img,.retos .rc .ric .uimg{width:22px;height:22px}
+.retos .rc .rtop{gap:6px}
+.retos .rc .rtop b{font-size:12.5px}
+.retos .rc .rok{width:17px;height:17px;font-size:10.5px}
+.retos .rc .rbot small{font-size:11px}
+@media(max-width:900px){.retos .rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.retos .rc .rtop b{font-size:12px}.retos .rc{padding:7px 8px}}
+@media(max-width:600px){.retos .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.retos .rc .rok{display:none}}
