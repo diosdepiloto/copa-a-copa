@@ -109,6 +109,7 @@ document.addEventListener("click", e => {
   if (b.id === "proMore") { window.proN = (window.proN || 15) + 15; render(); return; }
   if (b.id === "proLess") { window.proN = 15; render(); return; }
   if (b.id === "strMng") { window.strOpen = !window.strOpen; render(); return; }
+  if (b.dataset.btab) { window.brTab = b.dataset.btab; render(); return; }
   if (b.dataset.popen) { const po = window.patchOpen || (window.patchOpen = new Set()); po.has(b.dataset.popen) ? po.delete(b.dataset.popen) : po.add(b.dataset.popen); render(); return; }
   if (b.dataset.atype) { settings.aType = b.dataset.atype; saveSettings(); render(); return; }
   if (b.dataset.duelall !== undefined) { window.duelAll = !window.duelAll; render(); return; }

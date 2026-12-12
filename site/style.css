@@ -635,3 +635,32 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .rc.ok{outline:2px solid var(--g)}
 .rc .rck{width:20px;height:20px;border-radius:6px;font-size:13px}
 @media(max-width:600px){.rgrid{grid-template-columns:1fr 1fr}}
+/* Pestañas de la ficha de un brawler */
+.btabs{margin:4px 0 16px;flex-wrap:wrap;display:flex;gap:8px}
+.btabs .chip{min-height:38px;padding:0 16px;font-weight:800}
+.btabs .chip[aria-pressed="true"]{background:var(--y);color:#141b3a}
+.btabbody>.box:first-child,.btabbody>.cols:first-child{margin-top:0!important}
+/* Mi meta: espacio entre el texto y el campo */
+.b .r4{gap:10px}.b .r4 label{margin-right:2px}
+/* Retos: tarjetas iguales, icono, título y progreso abajo */
+.rgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));align-items:stretch;gap:10px}
+.retos .rc{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;padding:10px 12px;border:2px solid transparent;outline:0}
+.retos .rc>div{flex:none}
+.retos .rc.ok{border-color:var(--g);background:color-mix(in srgb,var(--g) 12%,var(--track))}
+.retos .rc .rtop{display:flex;align-items:center;gap:8px;min-width:0}
+.retos .rc .ric{flex:none;width:26px;height:26px;display:grid;place-items:center}
+.retos .rc .ric img,.retos .rc .ric .uimg{width:26px;height:26px;border-radius:7px}
+.retos .rc .rtop b{flex:1;min-width:0;font-size:13.5px;line-height:1.2}
+.retos .rc .rok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--g);color:#fff;font-size:12px;font-weight:900;display:grid;place-items:center}
+.retos .rc .rbot{display:flex;align-items:center;gap:8px;min-height:16px}
+.retos .rc .rbot .bar{flex:1;height:6px;margin:0}
+.retos .rc .rbot small{flex:none;font-size:11.5px;font-weight:800;color:var(--mute);margin:0}
+.retos .rc.ok .rbot small{color:var(--g)}
+.retos .rc.ok .bar i{background:var(--g)}
+@media(max-width:600px){.rgrid{grid-template-columns:1fr 1fr;gap:8px}}
+.goalrow .r4{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mute)}
+.goalrow .r4 label{white-space:nowrap;margin-right:2px}
+.goalrow .r4 input{width:90px;min-height:34px;padding:4px 10px}
+.goalrow .r4 button{min-height:34px;padding:0 12px}
+.btabs .chip{background:var(--track);border:0;border-radius:99px;color:inherit}
+@media(max-width:600px){.btabs{gap:6px}.btabs .chip{padding:0 11px;font-size:13.5px;min-height:36px}}

@@ -279,6 +279,32 @@ function vBrawler() {
   const rarity = inf?.rarity;
   const wk = withForms(WK?.b?.[String(inf?.name || b?.name || cat?.name || "").toUpperCase()], inf?.name || b?.name || cat?.name);
   const ab = wk?.abil || {}, bufOf = n => ab[String(n || "").toLowerCase()]?.buff;
+  const BN = inf?.name || b?.name || cat?.name || "", es2 = L() === "es";
+  const BTABS = [["resumen", es2 ? "Resumen" : "Overview"], ["kit", "Kit"], ["jugar", es2 ? "Cómo jugarlo" : "How to play"], ["pros", "Pros"], ["aspectos", es2 ? "Aspectos" : "Skins"]];
+  const btab = BTABS.some(x => x[0] === window.brTab) ? window.brTab : "resumen";
+  const secKit = () => `<div class="cols">
+    <div class="box"><h3>${t("abilities")}</h3>
+      ${wk?.attack || wk?.super ? `<ul class="abil">${wk.attack ? `<li class="own"><span class="abph atk">${ui("sword", 40)}</span><div><b>${t("mainAttack")}: ${esc(esN(wk, "attack"))}${esN(wk, "attack") !== wk.attack ? ` <small class="muted">(${esc(wk.attack)})</small>` : ""}</b></div></li>` : ""}${wk.super ? `<li class="own"><span class="abph sup">${ui("star", 40)}</span><div><b>${t("superL")}: ${esc(esN(wk, "super"))}${esN(wk, "super") !== wk.super ? ` <small class="muted">(${esc(wk.super)})</small>` : ""}</b></div></li>` : ""}</ul>` : ""}
+      ${abil(t("cGadgets"), inf?.g?.length ? inf.g : (cat?.gadgets || []).map((n, i) => ({ id: cat.gIds?.[i], name: n })), b?.gadgets, "gadgets", "g")}${abil(t("cStar"), inf?.sp?.length ? inf.sp : (cat?.starPowers || []).map((n, i) => ({ id: cat.spIds?.[i], name: n })), b?.starPowers, "star-powers", "s")}
+      ${wk?.hyper ? `<h3 style="margin-top:16px">${t("cHyper")}</h3><ul class="abil"><li class="${b?.hyperCharges?.length ? "own" : ""}">${ui("hyper", 44)}<div><b>${esc(esN(wk, "hyper"))}${esN(wk, "hyper") !== wk.hyper ? ` <small class="muted">(${esc(wk.hyper)})</small>` : ""} ${b ? `<span class="ck ${b.hyperCharges?.length ? "" : "no"}">${b.hyperCharges?.length ? "✓ " + t("owned") : t("notOwned")}</span>` : ""}</b>${(L() === "es" && wk.es?.hyperDesc) || wk.hyperDesc ? `<p>${esc(L() === "es" && wk.es?.hyperDesc ? wk.es.hyperDesc : trX(wk.hyperDesc))}</p>` : ""}${(L() === "es" && wk.es?.hyperBuff) || wk.hyperBuff ? `<p class="bufl"><span class="buft h">${t("withBuffie")}</span> ${esc(L() === "es" && wk.es?.hyperBuff ? wk.es.hyperBuff : trX(wk.hyperBuff))}${b?.buffies ? ` <span class="ck ${b.buffies.h ? "" : "no"}">${b.buffies.h ? "✓" : t("notOwned")}</span>` : ""}</p>` : ""}</div></li></ul>` : ""}
+      ${!wk?.hyper && b?.hyperCharges?.length ? `<h3 style="margin-top:16px">${t("cHyper")}</h3><ul class="abil">${b.hyperCharges.map(h => `<li class="own">${ICO.h}<div><b>${esc(pretty(h))} <span class="ck">✓ ${t("owned")}</span></b></div></li>`).join("")}</ul>` : ""}
+      ${gearsBox(b)}
+      ${b?.buffies && !Object.values(ab).some(x => x.buff) && !wk?.hyperBuff ? `<h3 style="margin-top:16px">${t("buffiesS")}</h3><ul class="abil">${[["g", "cBufG", "bufGd"], ["s", "cBufS", "bufSd"], ["h", "cBufH", "bufHd"]].map(([k, l, dsc]) => `<li class="${b.buffies[k] ? "own" : ""}">${ICO.buf(k)}<div><b>${t(l)} <span class="ck ${b.buffies[k] ? "" : "no"}">${b.buffies[k] ? "✓ " + t("owned") : t("notOwned")}</span></b><p>${t(dsc)}</p></div></li>`).join("")}</ul>` : ""}
+      ${!inf && !cat?.gadgets?.length ? `<p class="muted small">${t("infoSoon")}</p>` : `<p class="muted small" style="margin-top:12px">${t("xNote")}</p>`}
+      ${inf?.link ? `<p class="small" style="margin-top:14px"><a href="${esc(inf.link)}" target="_blank" rel="noopener">${t("moreInfo")} ↗</a></p>` : ""}
+    </div>
+  <div>${wikiBox(wk, inf?.name || name, b?.power)}</div></div>`;
+  const secRes = () => `    <div class="box"><div class="row"><h3 style="margin:0">${t("proUse")}</h3>${ptypeSeg()}</div>
+      ${px ? `<div class="league"><b class="big2">${Math.round(px.w / px.n * 100)} %</b><span>${t("proUseLine", { n: px.n })}</span></div>` : `<p class="muted">${t("proNone")}</p>`}
+      ${(() => { const cb = (D.stats?.brawlers || []).find(x => String(x.name).toUpperCase() === String(inf?.name || b?.name || cat?.name).toUpperCase()); const tot = (D.stats?.brawlers || []).reduce((a, x) => a + x.n, 0) || 1; return cb && D.stats?.source === "crawl" ? `<div class="league" style="margin-top:8px"><b class="big2">${Math.round(cb.w / cb.n * 100)} %</b><span>${t("comUseLine", { n: fmt(cb.n), p: (cb.n / tot * 600).toFixed(1) })}</span></div>` : ""; })()}
+      ${maps.length ? `<h3 style="margin-top:12px">${t("bestMaps")}</h3>` + maps.map(z => hbar(z.m, Math.round(z.x.w / z.x.n * 100), Math.round(z.x.w / z.x.n * 100) + " %", z.x.n, modeIcon(z.mode, 20))).join("") : ""}
+      ${b ? `<h3 style="margin-top:16px">${t("yourGames")}</h3>${mine.length ? `<p class="muted small">${t("yourGamesLine", { n: mine.length, p: winPct(mine) })}</p>` + byM.map(z => hbar(modeName(z.m), z.wr, z.wr + " %", z.a.length, modeIcon(z.m, 20))).join("") : `<p class="muted">${t("noGamesBr")}</p>`}` : ""}
+    </div>
+${b ? `<div class="box" style="margin-top:20px"><h3>${t("brHistory")}</h3>${lineChart("br" + b.id, days.map(dayLbl), days.map(d => hist.days[d].b[b.id]))}</div>` : ""}`;
+  const secPlay = () => `${tipsBox(wk, inf?.name || name)}${countersBox(inf?.name || b?.name || cat?.name || "")}${combatBox(wk, inf?.name || name, WK)}`;
+  const secPros = () => `${topWithBrawler(selBr, inf?.name || b?.name || cat?.name)}`;
+  const secSkins = () => `${skinsBox(inf?.name || b?.name || cat?.name, b)}`;
+  const btabRaw = { resumen: secRes, kit: secKit, jugar: secPlay, pros: secPros, aspectos: secSkins }[btab](), btabBody = btabRaw.replace(/<[^>]+>/g, "").trim() ? btabRaw : `<div class="empty">${es2 ? "Todavía no hay datos de esta parte para este brawler." : "No data for this section yet."}</div>`;
   return `<a class="back" href="#brawlers">← ${t("tabs.brawlers")}</a>
   <div class="bhead">${brImg(b || inf || cat, 120)}<div>
     <h2>${esc(name)}</h2>
@@ -294,31 +320,8 @@ function vBrawler() {
   <div class="box goalrow" style="margin-bottom:20px"><div class="bar"><i style="width:${pct(b)}%"></i></div>
     <div class="r4"><label for="g-${b.id}">${t("myGoal")}</label><input id="g-${b.id}" type="number" min="0" step="25" placeholder="${t("auto")}" value="${my.goals[b.id] ?? ""}" data-g="${b.id}"><button class="${my_queue_has(b.id) ? "in" : ""}" data-q="${b.id}">${my_queue_has(b.id) ? t("inQueue") : t("goal")}</button></div>
     ${b.skin ? `<span class="muted small gskin">🎨 ${esc(pretty(b.skin))}</span>` : ""}</div>` : ""}
-  <div class="cols">
-    <div class="box"><h3>${t("abilities")}</h3>
-      ${wk?.attack || wk?.super ? `<ul class="abil">${wk.attack ? `<li class="own"><span class="abph atk">${ui("sword", 40)}</span><div><b>${t("mainAttack")}: ${esc(esN(wk, "attack"))}${esN(wk, "attack") !== wk.attack ? ` <small class="muted">(${esc(wk.attack)})</small>` : ""}</b></div></li>` : ""}${wk.super ? `<li class="own"><span class="abph sup">${ui("star", 40)}</span><div><b>${t("superL")}: ${esc(esN(wk, "super"))}${esN(wk, "super") !== wk.super ? ` <small class="muted">(${esc(wk.super)})</small>` : ""}</b></div></li>` : ""}</ul>` : ""}
-      ${abil(t("cGadgets"), inf?.g?.length ? inf.g : (cat?.gadgets || []).map((n, i) => ({ id: cat.gIds?.[i], name: n })), b?.gadgets, "gadgets", "g")}${abil(t("cStar"), inf?.sp?.length ? inf.sp : (cat?.starPowers || []).map((n, i) => ({ id: cat.spIds?.[i], name: n })), b?.starPowers, "star-powers", "s")}
-      ${wk?.hyper ? `<h3 style="margin-top:16px">${t("cHyper")}</h3><ul class="abil"><li class="${b?.hyperCharges?.length ? "own" : ""}">${ui("hyper", 44)}<div><b>${esc(esN(wk, "hyper"))}${esN(wk, "hyper") !== wk.hyper ? ` <small class="muted">(${esc(wk.hyper)})</small>` : ""} ${b ? `<span class="ck ${b.hyperCharges?.length ? "" : "no"}">${b.hyperCharges?.length ? "✓ " + t("owned") : t("notOwned")}</span>` : ""}</b>${(L() === "es" && wk.es?.hyperDesc) || wk.hyperDesc ? `<p>${esc(L() === "es" && wk.es?.hyperDesc ? wk.es.hyperDesc : trX(wk.hyperDesc))}</p>` : ""}${(L() === "es" && wk.es?.hyperBuff) || wk.hyperBuff ? `<p class="bufl"><span class="buft h">${t("withBuffie")}</span> ${esc(L() === "es" && wk.es?.hyperBuff ? wk.es.hyperBuff : trX(wk.hyperBuff))}${b?.buffies ? ` <span class="ck ${b.buffies.h ? "" : "no"}">${b.buffies.h ? "✓" : t("notOwned")}</span>` : ""}</p>` : ""}</div></li></ul>` : ""}
-      ${!wk?.hyper && b?.hyperCharges?.length ? `<h3 style="margin-top:16px">${t("cHyper")}</h3><ul class="abil">${b.hyperCharges.map(h => `<li class="own">${ICO.h}<div><b>${esc(pretty(h))} <span class="ck">✓ ${t("owned")}</span></b></div></li>`).join("")}</ul>` : ""}
-      ${gearsBox(b)}
-      ${b?.buffies && !Object.values(ab).some(x => x.buff) && !wk?.hyperBuff ? `<h3 style="margin-top:16px">${t("buffiesS")}</h3><ul class="abil">${[["g", "cBufG", "bufGd"], ["s", "cBufS", "bufSd"], ["h", "cBufH", "bufHd"]].map(([k, l, dsc]) => `<li class="${b.buffies[k] ? "own" : ""}">${ICO.buf(k)}<div><b>${t(l)} <span class="ck ${b.buffies[k] ? "" : "no"}">${b.buffies[k] ? "✓ " + t("owned") : t("notOwned")}</span></b><p>${t(dsc)}</p></div></li>`).join("")}</ul>` : ""}
-      ${!inf && !cat?.gadgets?.length ? `<p class="muted small">${t("infoSoon")}</p>` : `<p class="muted small" style="margin-top:12px">${t("xNote")}</p>`}
-      ${inf?.link ? `<p class="small" style="margin-top:14px"><a href="${esc(inf.link)}" target="_blank" rel="noopener">${t("moreInfo")} ↗</a></p>` : ""}
-    </div>
-    <div class="box"><div class="row"><h3 style="margin:0">${t("proUse")}</h3>${ptypeSeg()}</div>
-      ${px ? `<div class="league"><b class="big2">${Math.round(px.w / px.n * 100)} %</b><span>${t("proUseLine", { n: px.n })}</span></div>` : `<p class="muted">${t("proNone")}</p>`}
-      ${(() => { const cb = (D.stats?.brawlers || []).find(x => String(x.name).toUpperCase() === String(inf?.name || b?.name || cat?.name).toUpperCase()); const tot = (D.stats?.brawlers || []).reduce((a, x) => a + x.n, 0) || 1; return cb && D.stats?.source === "crawl" ? `<div class="league" style="margin-top:8px"><b class="big2">${Math.round(cb.w / cb.n * 100)} %</b><span>${t("comUseLine", { n: fmt(cb.n), p: (cb.n / tot * 600).toFixed(1) })}</span></div>` : ""; })()}
-      ${maps.length ? `<h3 style="margin-top:12px">${t("bestMaps")}</h3>` + maps.map(z => hbar(z.m, Math.round(z.x.w / z.x.n * 100), Math.round(z.x.w / z.x.n * 100) + " %", z.x.n, modeIcon(z.mode, 20))).join("") : ""}
-      ${b ? `<h3 style="margin-top:16px">${t("yourGames")}</h3>${mine.length ? `<p class="muted small">${t("yourGamesLine", { n: mine.length, p: winPct(mine) })}</p>` + byM.map(z => hbar(modeName(z.m), z.wr, z.wr + " %", z.a.length, modeIcon(z.m, 20))).join("") : `<p class="muted">${t("noGamesBr")}</p>`}` : ""}
-    </div>
-  </div>
-  ${wikiBox(wk, inf?.name || name, b?.power)}
-  ${tipsBox(wk, inf?.name || name)}
-  ${combatBox(wk, inf?.name || name, WK)}
-  ${skinsBox(inf?.name || b?.name || cat?.name, b)}
-  ${countersBox(inf?.name || b?.name || cat?.name || "")}
-  ${topWithBrawler(selBr, inf?.name || b?.name || cat?.name)}
-  ${b ? `<div class="box" style="margin-top:20px"><h3>${t("brHistory")}</h3>${lineChart("br" + b.id, days.map(dayLbl), days.map(d => hist.days[d].b[b.id]))}</div>` : ""}`;
+  <nav class="subnav btabs" aria-label="${es2 ? "Secciones del brawler" : "Brawler sections"}">${BTABS.map(([k, l]) => `<button class="chip" data-btab="${k}" aria-pressed="${k === btab}">${l}</button>`).join("")}</nav>
+  <div class="btabbody">${btabBody}</div>`;
 }
 
 // ───────── mapas ─────────

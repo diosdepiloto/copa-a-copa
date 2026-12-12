@@ -808,24 +808,26 @@ function vPartida() {
 // Retos del día: se generan solos con tus datos y se marcan solos al jugar (sustituyen a las tareas a mano)
 function retosBox(wins, tc, evs, tb) {
   const es = L() === "es", me = String(cur() || "").replace("#", ""), list = [];
-  list.push({ t: es ? "6 victorias" : "6 wins", v: Math.min(wins, 6), g: 6, h: es ? "Aseguras las recompensas del día" : "Secures the day's rewards" });
-  const tier = [100, 200, 300].find(x => tc < x) || 300; list.push({ t: es ? `+${tier} copas` : `+${tier} trophies`, v: Math.max(0, Math.min(tc, tier)), g: tier, h: es ? "Escalones de 100, 200 y 300" : "Steps of 100, 200 and 300" });
+  list.push({ i: ui("fire", 26), t: es ? "6 victorias" : "6 wins", v: Math.min(wins, 6), g: 6, h: es ? "Aseguras las recompensas del día" : "Secures the day's rewards" });
+  const tier = [100, 200, 300].find(x => tc < x) || 300; list.push({ i: ui("trophy", 26), t: es ? `+${tier} copas` : `+${tier} trophies`, v: Math.max(0, Math.min(tc, tier)), g: tier, h: es ? "Escalones de 100, 200 y 300" : "Steps of 100, 200 and 300" });
   const sdW = tb.some(b => b.rank === 1 && /showdown/i.test(modeOf(b) || ""));
-  list.push({ t: es ? "1.º en supervivencia" : "1st in Showdown", v: sdW ? 1 : 0, g: 1 });
+  list.push({ i: modeIcon("soloShowdown", 26), t: es ? "1.º en supervivencia" : "1st in Showdown", v: sdW ? 1 : 0, g: 1 });
   const star = tb.some(b => b.sp && b.sp === me);
-  list.push({ t: es ? "Jugador estrella" : "Star player", v: star ? 1 : 0, g: 1 });
+  list.push({ i: ui("luck", 26), t: es ? "Jugador estrella" : "Star player", v: star ? 1 : 0, g: 1 });
   // Meta: un brawler que cruza hoy su siguiente hito (o el más cercano si aún no)
   const MS = [500, 750, 1000, 1250, 1500, 2000, 2500, 3000];
   const yk = localKey(new Date(Date.now() - 864e5)), yb = hist?.days?.[yk]?.b || {};
   const crossed = brawlers().find(b => { const was = yb[b.id]; return was != null && MS.some(m => was < m && b.trophies >= m); });
   const near = crossed ? null : brawlers().map(b => { const m = MS.find(x => x > b.trophies); return m ? { b, m, left: m - b.trophies } : null; }).filter(Boolean).sort((a, b) => a.left - b.left)[0];
-  list.push(crossed ? { t: es ? `Hito con ${crossed.nice}` : `Milestone with ${crossed.nice}`, v: 1, g: 1, br: crossed } : near ? { t: es ? `${near.b.nice} a ${fmt(near.m)}` : `${near.b.nice} to ${fmt(near.m)}`, v: 0, g: 1, br: near.b, h: es ? `Te faltan ${near.left} copas` : `${near.left} trophies to go` } : null);
+  list.push(crossed ? { i: brImg(crossed, 26), t: es ? `Hito con ${crossed.nice}` : `Milestone with ${crossed.nice}`, v: 1, g: 1, br: crossed } : near ? { i: brImg(near.b, 26), t: es ? `${near.b.nice} a ${fmt(near.m)}` : `${near.b.nice} to ${fmt(near.m)}`, v: 0, g: 1, br: near.b, h: es ? `Te faltan ${near.left} copas` : `${near.left} trophies to go` } : null);
   // Clasificatoria: solo si la has jugado en la última semana
   const rk7 = battles.some(b => b.type === "soloRanked" && Date.now() - parseBT(b.t) < 7 * 864e5);
-  if (rk7) { const rw = tb.filter(b => b.type === "soloRanked" && isWin(b)).length; list.push({ t: es ? "2 victorias en clasificatoria" : "2 ranked wins", v: Math.min(rw, 2), g: 2 }); }
+  if (rk7) { const rw = tb.filter(b => b.type === "soloRanked" && isWin(b)).length; list.push({ i: ui("rank", 26), t: es ? "2 victorias en clasificatoria" : "2 ranked wins", v: Math.min(rw, 2), g: 2 }); }
   const L2 = list.filter(Boolean), done = L2.filter(x => x.v >= x.g).length;
   return `<div class="box retos" style="margin-top:20px"><div class="row"><h3 style="margin:0">${es ? "Retos de hoy" : "Today's challenges"}</h3><span class="muted small">${done}/${L2.length} · ${es ? "se marcan solos" : "tick themselves"}</span></div>
-    <div class="rgrid">${L2.map(x => { const ok = x.v >= x.g, p = Math.round(x.v / x.g * 100); return `<div class="rc${ok ? " ok" : ""}"${x.h ? ` title="${esc(x.h)}"` : ""}><span class="rck">${ok ? "✓" : ""}</span><div><b>${x.br ? brLink(x.br, esc(x.t)) : esc(x.t)}</b>${x.g > 1 ? `<div class="bar"><i style="width:${p}%"></i></div>` : x.h && !ok ? `<small>${esc(x.h)}</small>` : ""}</div></div>`; }).join("")}</div></div>`;
+    <div class="rgrid">${L2.map(x => { const ok = x.v >= x.g, p = Math.round(x.v / x.g * 100); return `<div class="rc${ok ? " ok" : ""}"${x.h ? ` title="${esc(x.h)}"` : ""}>
+      <div class="rtop"><span class="ric">${x.i || ""}</span><b>${x.br ? brLink(x.br, esc(x.t)) : esc(x.t)}</b>${ok ? `<span class="rok" aria-label="${es ? "hecho" : "done"}">✓</span>` : ""}</div>
+      <div class="rbot">${x.g > 1 ? `<div class="bar"><i style="width:${p}%"></i></div><small>${fmt(x.v)}/${fmt(x.g)}</small>` : `<small>${ok ? (es ? "¡Conseguido!" : "Done!") : esc(x.h || (es ? "Pendiente" : "Pending"))}</small>`}</div></div>`; }).join("")}</div></div>`;
 }
 
 // ───────── vista: guías ─────────
