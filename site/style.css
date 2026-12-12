@@ -595,3 +595,13 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .retos li b{font-size:13px;margin-bottom:3px}.retos .bar{height:6px}.retos ul{gap:6px}
 .wtips ul{margin:8px 0 10px;padding-left:20px;display:grid;gap:8px}
 .wtips li{line-height:1.45}
+/* Barras con etiqueta: la etiqueta ocupa lo que necesita y puede partirse en dos líneas */
+.hb{grid-template-columns:minmax(0,11em) minmax(50px,1fr) auto}
+@media(max-width:600px){.hb{grid-template-columns:minmax(0,9.5em) minmax(44px,1fr) auto;gap:8px}.hb .v{min-width:4.6em}}
+.hb>.l{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+.atype{margin:10px 0 0}
+.brtbl{width:100%}
+.brtbl td,.brtbl th{padding:7px 5px}
+.brtbl .cell-i{display:flex;align-items:center;gap:8px;min-width:0}
+.brtbl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:7.5em}
+@media(max-width:600px){.hide-m{display:none}.brtbl{font-size:14px}}

@@ -247,7 +247,7 @@ function rivalTips(list, { gP, hard, avgW }) {
   // 2. counters personales cruzados con la comunidad
   for (const h of hard.slice(0, 3)) {
     const vsG = list.filter(b => (b.op || []).some(o => o[0] === h.name));
-    const mine = [...group(vsG, b => b.br?.name)].filter(([n]) => n).sort((a, b) => b[1].length - a[1].length)[0]; if (!mine || mine[1].length < 2) continue;
+    const mine = [...group(vsG, b => b.br?.name)].filter(([n]) => n && n !== h.name).sort((a, b) => b[1].length - a[1].length)[0]; if (!mine || mine[1].length < 4) continue;
     const myB = mine[0], c = muWr(myB, h.name);
     const alt = beatersOf(h.name, "all").filter(x => x.name !== UP(myB) && brawlers().some(y => UP(y.name) === x.name)).slice(0, 2);
     const altTxt = alt.length ? " " + t("tipAlt", { l: alt.map(x => `${brN(x.name, esc(pretty(x.name)))} (${Math.round(x.wr)} %)`).join(", ") }) : "";
@@ -257,7 +257,7 @@ function rivalTips(list, { gP, hard, avgW }) {
   // 3. clasificatoria: a quién vetar
   const rk = list.filter(b => b.type === "soloRanked");
   if (rk.length >= 8) {
-    const vs = new Map(); for (const b of rk) for (const o of b.op || []) { const x = vs.get(o[0]) || { n: 0, w: 0 }; x.n++; x.w += isWin(b) ? 1 : 0; vs.set(o[0], x); }
+    const vs = new Map(); for (const b of rk) for (const o of (b.op || []).filter(o => o[0] !== b.br?.name)) { const x = vs.get(o[0]) || { n: 0, w: 0 }; x.n++; x.w += isWin(b) ? 1 : 0; vs.set(o[0], x); }
     const ban = [...vs].filter(([, x]) => x.n >= 3).map(([n, x]) => ({ n, g: x.n, wr: Math.round(x.w / x.n * 100) })).sort((a, b) => a.wr - b.wr)[0];
     if (ban && ban.wr < 40) tips.push({ i: ui("ban", 26), h: t("tipBanH"), b: t("tipBanB", { e: brN(ban.n, esc(pretty(ban.n))), p: ban.wr, n: ban.g }) });
   }
@@ -285,7 +285,7 @@ function rivalsBox(sel) {
   const avgOppR = rk.length ? rk.reduce((a, b) => a + b.lo[0], 0) / rk.length : null, avgMeR = rk.length ? rk.reduce((a, b) => a + b.br.tr, 0) / rk.length : null;
   // counters y compañeros
   const vs = new Map(), wi = new Map();
-  for (const b of withLo) { const w = isWin(b) ? 1 : 0; for (const o of b.op || []) { const x = vs.get(o[0]) || { n: 0, w: 0 }; x.n++; x.w += w; vs.set(o[0], x); } for (const m of b.mt || []) { const x = wi.get(m[0]) || { n: 0, w: 0 }; x.n++; x.w += w; wi.set(m[0], x); } }
+  for (const b of withLo) { const w = isWin(b) ? 1 : 0; for (const o of (b.op || []).filter(o => o[0] !== b.br?.name)) { const x = vs.get(o[0]) || { n: 0, w: 0 }; x.n++; x.w += w; vs.set(o[0], x); } for (const m of b.mt || []) { const x = wi.get(m[0]) || { n: 0, w: 0 }; x.n++; x.w += w; wi.set(m[0], x); } }
   const minN = Math.max(3, Math.round(withLo.length / 60));
   const lst = m => [...m].filter(([, x]) => x.n >= minN).map(([name, x]) => ({ name, n: x.n, wr: Math.round(x.w / x.n * 100) }));
   const avgW = winPct(withLo), hard = lst(vs).filter(x => x.wr < avgW).sort((a, b) => a.wr - b.wr || b.n - a.n).slice(0, 6), easy = lst(vs).filter(x => x.wr >= avgW).sort((a, b) => b.wr - a.wr || b.n - a.n).slice(0, 6), mates = lst(wi).sort((a, b) => b.wr - a.wr || b.n - a.n).slice(0, 6);
@@ -320,12 +320,15 @@ function staleBox() {
   return h >= 4 ? `<div class="box stale"><b>${t("staleT", { h })}</b><p class="muted small">${t("staleTxt")}</p></div>` : "";
 }
 function vAnalisis() {
-  const noBots = settings.noBots === true;
-  const all = noBots ? battles.filter(b => b.lo && !b.bot?.[0] && !b.bot?.[1]) : battles, sel = inPeriod(all);
+  const noBots = settings.noBots === true, aT = settings.aType || "all";
+  const byType = aT === "trophy" ? battles.filter(b => b.type === "ranked") : aT === "ranked" ? battles.filter(b => b.type === "soloRanked") : battles;
+  const all = noBots ? byType.filter(b => b.lo && !b.bot?.[0] && !b.bot?.[1]) : byType, sel = inPeriod(all);
   const spanDays = all.length ? Math.max(1, Math.round((Date.now() - parseBT(all[all.length - 1].t)) / 864e5)) : 0;
   const head = `<div class="row"><h2 style="margin:0">${t("analysis")}</h2><div class="seg" role="group" aria-label="${t("period")}">${[7, 14, 30].map(n => `<button class="chip" data-per="${n}" aria-pressed="${String(settings.period || 7) === String(n)}">${t("dN", { n })}</button>`).join("")}<button class="chip" data-per="all" aria-pressed="${settings.period === "all"}">${esc(t("dAll", { n: spanDays }))}</button></div></div>`;
-  const botRow = `<div class="row botrow"><button class="chip" id="noBots" aria-pressed="${noBots}">${ui("bot", 16)} ${t("noBotsBtn")}</button><span class="muted small">${noBots ? t("noBotsOn", { n: all.length }) : t("noBotsOff")}</span></div>`;
-  if (!sel.length) return head + `<div class="empty">${t("noBattles")}</div>`;
+  const es = L() === "es";
+  const typeRow = `<div class="seg atype" role="group" aria-label="${es ? "Tipo de partida" : "Game type"}">${[["all", es ? "Todas" : "All"], ["trophy", es ? "Copas" : "Trophies"], ["ranked", es ? "Clasificatoria" : "Ranked"]].map(([k, l]) => `<button class="chip" data-atype="${k}" aria-pressed="${aT === k}">${l}</button>`).join("")}</div>`;
+  const botRow = typeRow + `<div class="row botrow"><button class="chip" id="noBots" aria-pressed="${noBots}">${ui("bot", 16)} ${t("noBotsBtn")}</button><span class="muted small">${noBots ? t("noBotsOn", { n: all.length }) : t("noBotsOff")}</span></div>`;
+  if (!sel.length) return head + typeRow + `<div class="empty">${t("noBattles")}</div>`;
   const s = summary(sel);
   const modes = [...group(sel, modeOf)].filter(([, a]) => a.length >= 3).map(([m, a]) => ({ m, a, wr: winPct(a) })).sort((x, y) => y.a.length - x.a.length);
   const brs = [...group(sel, b => b.br?.name)].filter(([, a]) => a.length >= 3).map(([n, a]) => ({ n, a, wr: winPct(a), tc: avgTc(a), net: a.reduce((x, b) => x + (b.tc || 0), 0) })).sort((x, y) => y.a.length - x.a.length);
@@ -438,11 +441,11 @@ function vAnalisis() {
     <div class="box"><h3>${t("byHour")}</h3>${blocks.filter(x => x.a.length).map(x => hbar(x.h, x.wr, x.wr + " %", x.a.length)).join("")}</div>
   </div>
   <div class="box" style="margin-top:20px"><h3>${t("byBrawler")}</h3>
-    <table class="tbl stack"><thead><tr><th>${t("brawler")}</th><th class="n">${t("gamesN")}</th><th class="n">${t("wl")}</th><th class="n">${t("winRate")}</th><th class="n">${t("avgTc")}</th><th class="n">${t("net")}</th></tr></thead><tbody>
-    ${brs.map(x => { const w = x.a.filter(isWin).length; return `<tr><td>${brLink({ id: x.a[0]?.br?.id || brId({ name: x.n }) }, `<span class="cell-i">${brImg({ name: x.n, id: x.a[0]?.br?.id }, 26)}${esc(pretty(x.n))}</span>`)}</td><td class="n">${x.a.length}</td><td class="n">${w}–${x.a.length - w}</td><td class="n">${x.wr} %</td><td class="n ${x.tc > 0 ? "up" : x.tc < 0 ? "down" : ""}">${sign1(x.tc)}</td><td class="n ${x.net > 0 ? "up" : x.net < 0 ? "down" : ""}">${sign(x.net)}</td></tr>`; }).join("")}
+    <table class="tbl brtbl"><thead><tr><th>${t("brawler")}</th><th class="n">${es ? "Part." : "Games"}</th><th class="n">${t("wl")}</th><th class="n">%</th>${aT === "ranked" ? "" : `<th class="n hide-m">${es ? "Copas/part." : "Tr./game"}</th><th class="n">${es ? "Copas" : "Trophies"}</th>`}</tr></thead><tbody>
+    ${brs.map(x => { const w = x.a.filter(isWin).length; return `<tr><td>${brLink({ id: x.a[0]?.br?.id || brId({ name: x.n }) }, `<span class="cell-i">${brImg({ name: x.n, id: x.a[0]?.br?.id }, 26)}<span class="nm">${esc(pretty(x.n))}</span></span>`)}</td><td class="n">${x.a.length}</td><td class="n">${w}–${x.a.length - w}</td><td class="n"><b class="${x.wr >= 55 ? "pos" : x.wr < 45 ? "neg" : ""}">${x.wr}</b></td>${aT === "ranked" ? "" : `<td class="n hide-m ${x.tc > 0 ? "up" : x.tc < 0 ? "down" : ""}">${sign1(x.tc)}</td><td class="n ${x.net > 0 ? "up" : x.net < 0 ? "down" : ""}">${sign(x.net)}</td>`}</tr>`; }).join("")}
     </tbody></table></div>
   <div class="cols" style="margin-top:20px">
-    <div class="box"><h3>${t("sdPlaces")}</h3>${soloR.length ? `<p class="muted small">${t("solo")} · ${soloR.length} ${t("gamesN")}</p>` + places(soloR, 10) : ""}${duoR.length ? `<p class="muted small" style="margin-top:14px">${t("duo")} · ${duoR.length} ${t("gamesN")}</p>` + places(duoR, 5) : ""}${!soloR.length && !duoR.length ? `<p class="muted">—</p>` : ""}</div>
+    ${soloR.length >= 3 || duoR.length >= 3 ? `<div class="box"><h3>${t("sdPlaces")}</h3>` : ""}${soloR.length >= 3 ? `<p class="muted small">${t("solo")} · ${soloR.length} ${t("gamesN")}</p>` + places(soloR, 10) : ""}${duoR.length >= 3 ? `<p class="muted small" style="margin-top:14px">${t("duo")} · ${duoR.length} ${t("gamesN")}</p>` + places(duoR, 5) : ""}${soloR.length >= 3 || duoR.length >= 3 ? "</div>" : ""}
     </div>
   </div>
   ${rivalsBox(sel)}
