@@ -702,3 +702,5 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 @media(max-width:900px){.retos .rgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){.retos .rc .rtop b{font-size:12px}.retos .rc{padding:7px 8px}}
 @media(max-width:600px){.retos .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.retos .rc .rok{display:none}}
+.box.retos{margin:20px 0}
+.retos .hotline{margin:10px 0 0;padding:8px 12px;background:var(--track);border-radius:10px}
