@@ -57,10 +57,11 @@ function streamsBox() {
     <small class="muted">${l?.busy ? t("checking") : l?.err ? t("liveUnknown") : l?.live ? `${t("liveNow")}${l.game ? " · " + esc(l.game) : ""}${l.title ? " · " + esc(l.title) : ""}` : t("offline")}</small>
     ${(settings.streams || []).some(x => x.ch === s.ch) ? `<button class="mini" data-sdel="${esc(s.ch)}" aria-label="${t("remove")}">✕</button>` : ""}</li>`; };
   return `<div class="box" style="margin-bottom:20px"><div class="row"><h3 style="margin:0" class="ihead">${ui("live", 22)} ${t("streamsTitle")}</h3><a class="small" href="https://www.twitch.tv/directory/category/brawl-stars" target="_blank" rel="noopener">${t("allStreams")} ↗</a></div>
-    ${live.length ? `<ul class="strl">${live.map(row).join("")}</ul>` : `<p class="muted">${t("noLive")}</p>`}
-    <details class="mt"><summary>${t("followedChannels", { n: off.length })}</summary><ul class="strl">${off.map(row).join("")}</ul></details>
+    ${live.length ? `<ul class="strl">${live.map(row).join("")}</ul>` : ""}
+    <div class="row strbar"><span class="muted small">${live.length ? "" : t("noLive") + " · "}${t("followedChannels", { n: off.length })}</span><button class="chip" id="strMng" aria-expanded="${!!window.strOpen}">${window.strOpen ? (L() === "es" ? "Cerrar" : "Close") : (L() === "es" ? "Gestionar" : "Manage")}</button></div>
+    ${window.strOpen ? `<ul class="strl">${off.map(row).join("")}</ul>
     <form class="addrow" id="addstream"><input id="streamch" placeholder="${esc(t("addChannel"))}" aria-label="${esc(t("addChannel"))}" autocomplete="off"><button class="pri">${t("add")}</button></form>
-    <p class="muted small">${t("streamsNote")}</p></div>`;
+    <p class="muted small">${t("streamsNote")}</p>` : ""}</div>`;
 }
 
 // ───────── club de cualquier jugador (#clubof-TAG) ─────────

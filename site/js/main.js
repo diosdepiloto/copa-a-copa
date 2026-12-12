@@ -1,14 +1,14 @@
 // Copa a Copa · main.js: navegación, acciones, datos en directo y arranque
 // Los archivos se cargan en orden (ver index.html) y comparten el ámbito global.
 // ───────── subpestañas ─────────
-const GROUPS = { mapas: ["mapas", "mapasall"], mapasall: ["mapas", "mapasall"], perfil: ["perfil", "historial"], historial: ["perfil", "historial"], brawlers: ["brawlers", "coleccion"], coleccion: ["brawlers", "coleccion"], meta: ["meta", "guias"], guias: ["meta", "guias"] };
+const GROUPS = { mapas: ["mapas", "mapasall"], mapasall: ["mapas", "mapasall"], perfil: ["perfil", "historial"], historial: ["perfil", "historial"], brawlers: ["brawlers", "metas", "coleccion"], metas: ["brawlers", "metas", "coleccion"], coleccion: ["brawlers", "metas", "coleccion"], meta: ["meta", "guias"], guias: ["meta", "guias"] };
 const subnav = v => GROUPS[v] ? `<nav class="subnav">${GROUPS[v].map(k => `<a href="#${k}" aria-current="${k === v ? "page" : "false"}">${t("sub." + k)}</a>`).join("")}</nav>` : "";
 
 // ───────── render y navegación ─────────
 const VIEWS = { hoy: vHoy, perfil: vPerfil, metas: vMetas, brawlers: vBrawlers, analisis: vAnalisis, club: vClub, coleccion: vColeccion, pros: vPros, meta: vMeta, guias: vGuias, historial: vHistorial2, ajustes: vAjustes, mapas: vMapas, brawler: vBrawler, map: vMap, legal: vLegal, pro: vPro, mapasall: vMapasAll, partida: vPartida };
-const TABS = ["hoy", "perfil", "metas", "brawlers", "analisis", "meta", "mapas", "club", "pros"];
-const PARENT = { partida: "perfil", historial: "perfil", coleccion: "brawlers", guias: "meta", brawler: "brawlers", map: "mapas", mapasall: "mapas", pro: "pros" };
-const BNAV = ["hoy", "metas", "brawlers", "analisis"];
+const TABS = ["hoy", "perfil", "brawlers", "analisis", "meta", "mapas", "club", "pros"];
+const PARENT = { metas: "brawlers", partida: "perfil", historial: "perfil", coleccion: "brawlers", guias: "meta", brawler: "brawlers", map: "mapas", mapasall: "mapas", pro: "pros" };
+const BNAV = ["hoy", "brawlers", "analisis", "perfil"];
 function route() { const v = (location.hash || "#hoy").slice(1); const m = v.match(/^brawler-(\d+)$/); if (m) { selBr = m[1]; return "brawler"; } const mp = v.match(/^map-(\d+)$/); if (mp) { selMap = mp[1]; return "map"; } const cm = v.match(/^club-([0-9A-Z]+)$/i); if (cm) { selClub = cm[1].toUpperCase(); selClubOf = null; return "club"; } const co = v.match(/^clubof-([0-9A-Z]+)$/i); if (co) { selClubOf = co[1].toUpperCase(); selClub = null; return "club"; } const bm = v.match(/^partida-(.+)$/); if (bm) { selGame = decodeURIComponent(bm[1]); return "partida"; } const gm = v.match(/^guia-([a-z0-9-]+)$/); if (gm) { selGuide = gm[1]; return "guias"; } const pm = v.match(/^pro-([0-9A-Z]+)$/i); if (pm) { selPro = pm[1].toUpperCase(); return "pro"; } if (v === "club") { selClub = null; selClubOf = null; } return VIEWS[v] ? v : "hoy"; }
 function paintChrome() {
   document.documentElement.lang = L();
@@ -16,7 +16,7 @@ function paintChrome() {
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === L()));
   const rt = route(), rtab = PARENT[rt] || rt;
   $("tabs").innerHTML = TABS.map(k => `<a href="#${k}" aria-current="${rtab === k ? "page" : "false"}">${t("tabs." + k)}</a>`).join("");
-  const NI = { hoy: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', metas: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>', brawlers: '<circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5M14 15c2.6-.4 5.4.9 6.5 4"/>', analisis: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', mas: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>' };
+  const NI = { perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', hoy: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', metas: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>', brawlers: '<circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5M14 15c2.6-.4 5.4.9 6.5 4"/>', analisis: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', mas: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>' };
   const ico = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NI[k]}</svg>`;
   const inMore = !BNAV.includes(rtab);
   $("bnav").innerHTML = BNAV.map(k => `<a href="#${k}" aria-current="${rtab === k ? "page" : "false"}">${ico(k)}<span>${t("tabs." + k)}</span></a>`).join("") + `<button id="moreBtn" aria-expanded="${!$("moreSheet").hidden}" aria-current="${inMore}">${ico("mas")}<span>${t("more")}</span></button>`;
@@ -106,6 +106,10 @@ document.addEventListener("click", e => {
   if (b.id === "histMore") { window.histN = (window.histN || 10) + 20; render(); return; }
   if (b.id === "collMore") { settings.collMore = !settings.collMore; saveSettings(); render(); return; }
   if (b.dataset.tipsall !== undefined) { window.tipsAll = !window.tipsAll; render(); return; }
+  if (b.id === "proMore") { window.proN = (window.proN || 15) + 15; render(); return; }
+  if (b.id === "proLess") { window.proN = 15; render(); return; }
+  if (b.id === "strMng") { window.strOpen = !window.strOpen; render(); return; }
+  if (b.dataset.popen) { const po = window.patchOpen || (window.patchOpen = new Set()); po.has(b.dataset.popen) ? po.delete(b.dataset.popen) : po.add(b.dataset.popen); render(); return; }
   if (b.dataset.atype) { settings.aType = b.dataset.atype; saveSettings(); render(); return; }
   if (b.dataset.duelall !== undefined) { window.duelAll = !window.duelAll; render(); return; }
   if (b.id === "followLater") { settings.followNo = true; saveSettings(); render(); return; }
