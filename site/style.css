@@ -664,3 +664,4 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 .goalrow .r4 button{min-height:34px;padding:0 12px}
 .btabs .chip{background:var(--track);border:0;border-radius:99px;color:inherit}
 @media(max-width:600px){.btabs{gap:6px}.btabs .chip{padding:0 11px;font-size:13.5px;min-height:36px}}
+.btabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.btabs::-webkit-scrollbar{display:none}.btabs .chip{flex:none;white-space:nowrap}
