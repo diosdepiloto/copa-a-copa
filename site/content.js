@@ -121,11 +121,12 @@ window.CONTENT = {
         id: "app", icon: ICONS.app, title: "Cómo sacarle partido a Copa a Copa",
         body: `
 <ul>
-<li><b>Hoy:</b> victorias del día, eventos que aún no has jugado y tu lista de tareas (se reinicia a la hora que elijas en Ajustes).</li>
-<li><b>Metas:</b> pon una meta con «Meta para todos» o en cada brawler, añádelos a la cola y sigue la «Meta actual».</li>
+<li><b>Hoy:</b> victorias del día, retos automáticos, rachas y qué jugar en los eventos de ahora.</li>
+<li><b>Metas</b> (en Brawlers):</b> pon una meta con «Meta para todos» o en cada brawler, añádelos a la cola y sigue la «Meta actual».</li>
 <li><b>Análisis:</b> descubre tu mejor modo, tu mejor franja horaria y los brawlers con los que pierdes copas.</li>
 <li><b>Club y Pros:</b> pulsa el nombre de cualquier jugador para ver sus datos; con ★ sigues a un pro y te comparas con él.</li>
 <li><b><svg class="ilupa" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141b3a"/><circle cx="10.5" cy="10.5" r="5" fill="none" stroke="#ffc21a" stroke-width="2.4"/><path d="M14.3 14.3 18.5 18.5" stroke="#ff3d7f" stroke-width="2.6" stroke-linecap="round"/></svg> Lupa:</b> escribe cualquier tag para ver a ese jugador. «Usar como mi perfil» lo deja como tuyo en este dispositivo.</li>
+<li><b>¿Por qué hay textos en inglés?</b> Algunos datos vienen de la Brawl Stars Wiki y su versión en español va por detrás: las notas del último parche (hasta que la wiki española las publique), parte de «cómo se consigue» de algunos aspectos y los nombres de gadgets y habilidades estelares dentro de los consejos traducidos. Preferimos enseñarlos tal cual a inventar traducciones; en cuanto la wiki española los tiene, la app los cambia sola.</li>
 <li><b>Instálala:</b> en Android, menú ⋮ → «Instalar app»; en iPhone, Compartir → «Añadir a pantalla de inicio».</li>
 </ul>`
       }
@@ -234,11 +235,12 @@ window.CONTENT = {
         id: "app", icon: ICONS.app, title: "Getting the most out of Cup by Cup",
         body: `
 <ul>
-<li><b>Today:</b> wins of the day, events you haven't played yet and your task list (it resets at the time you choose in Settings).</li>
-<li><b>Goals:</b> set goals with “Goal for everyone” or per brawler, queue them and follow the “Current goal”.</li>
+<li><b>Today:</b> wins of the day, automatic challenges, streaks and what to play in current events.</li>
+<li><b>Goals</b> (in Brawlers): set goals with “Goal for everyone” or per brawler, queue them and follow the “Current goal”.</li>
 <li><b>Analysis:</b> find your best mode, best time of day and the brawlers that lose you trophies.</li>
 <li><b>Club and Pros:</b> tap any player's name to see their stats; tap ★ to follow a pro and compare with them.</li>
 <li><b><svg class="ilupa" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141b3a"/><circle cx="10.5" cy="10.5" r="5" fill="none" stroke="#ffc21a" stroke-width="2.4"/><path d="M14.3 14.3 18.5 18.5" stroke="#ff3d7f" stroke-width="2.6" stroke-linecap="round"/></svg> Search:</b> type any tag to view that player. “Use as my profile” keeps it as yours on this device.</li>
+<li><b>Why is some text in another language?</b> Some data comes from the Brawl Stars Wiki. In Spanish, a few parts lag behind the English wiki and are shown as published until they are translated.</li>
 <li><b>Install it:</b> on Android, menu ⋮ → “Install app”; on iPhone, Share → “Add to Home Screen”.</li>
 </ul>`
       }

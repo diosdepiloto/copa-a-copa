@@ -197,7 +197,7 @@ function skinsBox(name, b) {
   return `<div class="box skins" style="margin-top:20px"><h3>${es ? "Aspectos" : "Skins"} <span class="muted small">(${list.length})</span></h3>
     <p class="muted small" style="margin-top:-4px">${es ? "El juego no dice qué aspectos tienes, así que aquí salen todos con cómo se consiguen; el que llevas puesto aparece marcado." : "The game doesn't say which skins you own, so all of them are listed with how to get them; the one you're wearing is marked."}</p>
     <ul class="skl">${list.map(([n, c, r, f, pass]) => { const mine = on && (on === n.toLowerCase() || on.includes(n.toLowerCase())); return `<li class="${mine ? "own" : ""}"><div><b>${esc(n)}</b> ${r ? `<span class="rar">${esc(rar(r))}</span>` : ""} ${mine ? `<span class="ck">✓ ${es ? "Puesto" : "Equipped"}</span>` : ""}${tag(f)}${pass ? ` <span class="ck no">Brawl Pass</span>` : ""}</div><small>${esc(costEs(c)) || "—"}</small></li>`; }).join("")}</ul>
-    <p class="muted small" style="margin:10px 0 0">${es ? "Datos de la" : "Data from the"} <a href="https://brawlstars.fandom.com/wiki/${encodeURIComponent(pretty(name))}" target="_blank" rel="noopener">Brawl Stars Wiki ↗</a> (CC BY-SA)${es ? ", en inglés en parte." : "."}</p></div>`;
+    <p class="muted small" style="margin:10px 0 0">${es ? "Datos de la" : "Data from the"} <a href="https://brawlstars.fandom.com/wiki/${encodeURIComponent(pretty(name))}" target="_blank" rel="noopener">Brawl Stars Wiki ↗</a> (CC BY-SA)${es ? ". Los nombres de los aspectos y parte de «cómo se consigue» salen en inglés porque solo la wiki inglesa tiene la lista completa y al día; traducimos lo que se puede (precios, gratis, Brawl Pass…). <a href=\"#guia-app\">Más info</a>" : "."}</p></div>`;
 }
 // Consejos de la comunidad (sección «Consejos»/«Tips» de la Brawl Stars Wiki)
 function tipsBox(w, name) {
@@ -210,7 +210,7 @@ function tipsBox(w, name) {
   if (!list.length) return "";
   const all = window.tipsAll, shown = all ? list : list.slice(0, 3);
   return `<div class="box wtips" style="margin-top:20px"><h3>${es ? "Consejos de la comunidad" : "Community tips"}</h3>
-    ${es && !esT.length && !allTr ? `<p class="muted small" style="margin-top:-4px">${TR.length ? "La wiki en español aún no tiene consejos de este brawler: los hemos traducido de la versión en inglés (los que salen en inglés son nuevos y aún no están traducidos)." : "La wiki en español aún no tiene consejos de este brawler: estos son los de la versión en inglés."}</p>` : es && allTr ? `<p class="muted small" style="margin-top:-4px">Traducidos de la versión en inglés de la wiki, que aún no los tiene en español.</p>` : ""}
+    ${es && !esT.length && !allTr ? `<p class="muted small" style="margin-top:-4px">${TR.length ? "La wiki en español aún no tiene consejos de este brawler: los hemos traducido de la versión en inglés (los que salen en inglés son nuevos y aún no están traducidos)." : "La wiki en español aún no tiene consejos de este brawler: estos son los de la versión en inglés."}</p>` : es && allTr ? `<p class="muted small" style="margin-top:-4px">Traducidos de la versión en inglés de la wiki, que aún no los tiene en español. Los nombres de gadgets y habilidades estelares se dejan como en la wiki.</p>` : ""}
     <ul>${shown.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     ${list.length > 3 ? `<button class="chip" data-tipsall>${all ? (es ? "Ver menos" : "Show less") : (es ? `Ver los ${list.length}` : `Show all ${list.length}`)}</button>` : ""}
     <p class="muted small" style="margin:10px 0 0">${es ? "Escritos por la comunidad en la" : "Written by the community on the"} <a href="https://brawlstars.fandom.com/${es && esT.length ? "es/" : ""}wiki/${encodeURIComponent(w.page || pretty(name))}" target="_blank" rel="noopener">Brawl Stars Wiki ↗</a> (CC BY-SA).</p></div>`;
@@ -378,7 +378,7 @@ function vMap() {
   const zsrc = `${CDN}/maps/regular/${r.ev.id}.png`;
   return `<a class="back" href="#${inRot ? "mapas" : "mapasall"}">← ${inRot ? t("tabs.mapas") : t("allMapsT")}</a>
   <div class="maphead" style="--mc:${esc(mm?.color || "#ffc21a")}">
-    <button class="maphead-img zoomable" data-zoom="${esc(zsrc)}" data-alt="${esc(r.ev.map || "")}" title="${esc(t("seeFullMap"))}">${mapImg(r.ev.id, "mapbig")}<span class="zhint">🔍 ${t("seeFullMap")}</span></button>
+    <button class="maphead-img zoomable" data-zoom="${esc(zsrc)}" data-alt="${esc(r.ev.map || "")}" title="${esc(t("seeFullMap"))}">${mapImg(r.ev.id, "mapbig")}<span class="zhint" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141b3a"/><circle cx="10.5" cy="10.5" r="5" fill="none" stroke="#ffc21a" stroke-width="2.4"/><path d="M14.3 14.3 18.5 18.5" stroke="#ff3d7f" stroke-width="2.6" stroke-linecap="round"/><path d="M10.5 8.4v4.2M8.4 10.5h4.2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></span></button>
     <div class="maphead-txt">
       <span class="bn">${r.gm && !modeMeta(r.ev.mode) ? img(`game-modes/regular/${r.gm}.png`, 40, "mi") : modeIcon(r.ev.mode, 40)}<span class="muted">${esc(modeName(r.ev.mode))}</span></span>
       <h2>${mapNm2(r.ev.map || "")}</h2>
@@ -416,7 +416,7 @@ function vHistorial2() {
   const intro = `<div class="box hintro"><p>${t("histIntro")}</p></div>`;
   const es = L() === "es", gN = window.histN || 10;
   const games = battles.length ? `<div class="box"><div class="row"><h3 style="margin:0">${es ? "Tus partidas" : "Your games"}</h3><span class="muted small">${es ? "Toca una para ver el detalle" : "Tap one for details"}</span></div>
-    <ul class="ev" style="margin-top:10px">${battles.slice(0, gN).map(gameRow).join("")}</ul>
+    <ul class="ev glist" style="margin-top:10px">${battles.slice(0, gN).map(gameRow).join("")}</ul>
     <div class="morebar">${battles.length > gN ? `<button id="histMore">${t("seeMore", { n: Math.min(20, battles.length - gN) })}</button>` : ""}</div></div>` : "";
   if (!days.length) return `<h2>${t("history")}</h2>${games}${intro}<div class="empty">${t("histEmpty")}</div>`;
   const tot = days.map(d => hist.days[d].total);
@@ -468,27 +468,71 @@ function clubWeek(c, id) {
 // ───────── tarjeta para compartir ─────────
 async function shareCard() {
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const es = L() === "es";
   const load = (src, cors) => new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = "anonymous"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
-  try { await document.fonts.load('80px "Lilita One"'); } catch {}
-  const top3 = [...brawlers()].sort((a, b) => b.trophies - a.trophies).slice(0, 3);
+  const loadL = async (path, cors = true) => (await load("data/img/" + path)) || (await load(`${CDN}/${path}`, cors));
+  try { await Promise.all([document.fonts.load('80px "Lilita One"'), document.fonts.load('800 30px Nunito')]); } catch {}
+  const list = brawlers(), top3 = [...list].sort((a, b) => b.trophies - a.trophies).slice(0, 3);
+  // datos que el juego no enseña: forma reciente, copas de la semana, racha, mejor modo
+  const recent = [...battles].sort((a, b) => parseBT(b.t) - parseBT(a.t)).slice(0, 25);
+  const wr = recent.length >= 5 ? winPct(recent) : null;
+  const cnt = new Map(); for (const b of recent) if (b.br?.name) cnt.set(b.br.name, (cnt.get(b.br.name) || 0) + 1);
+  const favN = [...cnt].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const hero = (favN && list.find(b => b.name === favN)) || top3[0];
+  const dk = Object.keys(hist.days || {}).sort(), tot = dk.map(d => hist.days[d].total).filter(v => typeof v === "number");
+  const wk = tot.length >= 2 ? tot[tot.length - 1] - tot[Math.max(0, tot.length - 8)] : null;
+  const stk = [...list].sort((a, b) => (b.streak || 0) - (a.streak || 0))[0];
+  const modes = [...group(recent, modeOf)].filter(([, a]) => a.length >= 3).map(([m, a]) => [m, winPct(a)]).sort((a, b) => b[1] - a[1]);
   const logo = await load("icon.svg");
-  const pics = imgs() ? await Promise.all([P.icon ? load(`${CDN}/profile-icons/regular/${P.icon}.png`, true) : null, ...top3.map(b => load(`${CDN}/brawlers/borderless/${b.id}.png`, true))]) : [];
+  const rk = P.ranked;
+  const pics = imgs() ? await Promise.all([P.icon ? load(`${CDN}/profile-icons/regular/${P.icon}.png`, true) : null, hero ? loadL(`brawlers/borderless/${hero.id}.png`) : null, ...top3.map(b => loadL(`brawlers/borderless/${b.id}.png`)), rk?.rank ? loadL(`ranked/tiered/${58000000 + rk.rank - 1}.png`) : null, load("data/img/ui/fire.png"), load("data/img/ui/trophy.png")]) : [];
+  const [pIc, heroIm, t1, t2, t3, lgIm, fireIm, trIm] = pics;
   const draw = withPics => {
     const x = cv.getContext("2d"), F = 'Nunito, system-ui, sans-serif', T = '"Lilita One", Impact, sans-serif';
-    const rr = (px, py, w, h, r, fill) => { x.beginPath(); x.roundRect(px, py, w, h, r); x.fillStyle = fill; x.fill(); };
-    x.fillStyle = "#141b3a"; x.fillRect(0, 0, W, H);
-    x.fillStyle = "#1e2860"; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(980 - i * 40, 120 + i * 30, 240 - i * 22, 0, 7); x.globalAlpha = .08; x.fill(); } x.globalAlpha = 1;
-    if (logo) x.drawImage(logo, 70, 64, 96, 96);
-    x.fillStyle = "#ffc21a"; x.font = `64px ${T}`; x.fillText(t("appName"), 190, 132);
-    let ix = 70; if (withPics && pics[0]) { x.save(); x.beginPath(); x.roundRect(70, 210, 150, 150, 28); x.clip(); x.drawImage(pics[0], 70, 210, 150, 150); x.restore(); ix = 250; }
-    x.fillStyle = "#fff"; x.font = `84px ${T}`; x.fillText(clean(P.name).slice(0, 18), ix, 290);
-    x.fillStyle = "#c9cbe6"; x.font = `700 38px ${F}`; x.fillText(`${P.tag}${P.club ? " · " + clean(P.club.name).slice(0, 22) : ""}`, ix, 345);
-    const tiles = [[fmt(P.trophies), t("totalTrophies")], [fmt(P.totalPrestige ?? brawlers().reduce((s, b) => s + prest(b.trophies), 0)), t("totalPrestige")], [P.ranked ? league(P.ranked.name) : "—", t("rankedNow")], [fmt((P.soloWins || 0) + (P.duoWins || 0) + (P.wins3v3 || 0)), t("winsTotal")]];
-    tiles.forEach(([v, l], i) => { const tx = 70 + (i % 2) * 480, ty = 420 + Math.floor(i / 2) * 210; rr(tx, ty, 460, 185, 32, i ? "#1e2860" : "#ffc21a"); x.fillStyle = i ? "#fff" : "#141b3a"; x.font = `${String(v).length > 9 ? 58 : 72}px ${T}`; x.fillText(String(v), tx + 34, ty + 100); x.font = `800 30px ${F}`; x.fillStyle = i ? "#c9cbe6" : "#141b3a"; x.fillText(l, tx + 34, ty + 150); });
-    x.fillStyle = "#fff"; x.font = `52px ${T}`; x.fillText(t("topBrawlers"), 70, 880);
-    top3.forEach((b, i) => { const ty = 905 + i * 106; rr(70, ty, 940, 92, 24, "#1e2860"); let tx = 100; if (withPics && pics[i + 1]) { x.drawImage(pics[i + 1], 92, ty + 8, 76, 76); tx = 190; } x.fillStyle = "#fff"; x.font = `800 40px ${F}`; x.fillText(`${i + 1}. ${b.nice}`, tx, ty + 60); x.fillStyle = "#ffc21a"; x.font = `52px ${T}`; const s = fmt(b.trophies); x.fillText(s, 980 - x.measureText(s).width, ty + 64); });
-    x.fillStyle = "#ff3d7f"; x.fillRect(0, H - 70, W, 70); x.fillStyle = "#fff"; x.font = `800 28px ${F}`; x.fillText(location.host + location.pathname, 70, H - 26);
-    x.fillStyle = "#8f93b8"; x.font = `600 22px ${F}`; x.fillText(t("unofficial"), 70, H - 88);
+    x.clearRect(0, 0, W, H); x.textBaseline = "alphabetic";
+    const rr = (px, py, w, h, r, fill, stroke) => { x.beginPath(); x.roundRect(px, py, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = 4; x.stroke(); } };
+    const txt = (s, px, py, font, col, maxW) => { x.font = font; x.fillStyle = col; let v = String(s); if (maxW) while (x.measureText(v).width > maxW && v.length > 2) v = v.slice(0, -2) + "…"; x.fillText(v, px, py); return x.measureText(v).width; };
+    const fit = (s, px, py, size, col, maxW, fam = T) => { let z = size; x.font = `${z}px ${fam}`; while (x.measureText(String(s)).width > maxW && z > 24) { z -= 2; x.font = `${z}px ${fam}`; } x.fillStyle = col; x.fillText(String(s), px, py); };
+    // fondo: degradado, rayas diagonales y halo detrás del brawler
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#1b2366"); g.addColorStop(.55, "#141b3a"); g.addColorStop(1, "#2a1240"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.save(); x.globalAlpha = .05; x.fillStyle = "#fff"; for (let i = -H; i < W; i += 90) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 40, 0); x.lineTo(i + 40 + H, H); x.lineTo(i + H, H); x.fill(); } x.restore();
+    const halo = x.createRadialGradient(800, 330, 20, 800, 330, 330); halo.addColorStop(0, "rgba(255,194,26,.55)"); halo.addColorStop(.6, "rgba(255,61,127,.18)"); halo.addColorStop(1, "rgba(255,61,127,0)"); x.fillStyle = halo; x.fillRect(440, 0, 640, 700);
+    if (withPics && heroIm) { x.save(); x.translate(810, 330); x.rotate(-.06); x.shadowColor = "rgba(0,0,0,.5)"; x.shadowBlur = 40; x.shadowOffsetY = 18; x.beginPath(); x.roundRect(-220, -220, 440, 440, 48); x.fillStyle = "#ffc21a"; x.fill(); x.shadowColor = "transparent"; x.save(); x.beginPath(); x.roundRect(-208, -208, 416, 416, 40); x.clip(); x.drawImage(heroIm, -208, -208, 416, 416); x.restore(); x.restore(); }
+    if (hero) { x.save(); x.translate(810, 600); x.rotate(-.04); rr(-150, -34, 300, 62, 31, "#ff3d7f"); x.textAlign = "center"; txt((favN ? (es ? "Main: " : "Main: ") : "") + hero.nice, 0, 10, `800 30px ${F}`, "#fff", 280); x.restore(); x.textAlign = "left"; }
+    // cabecera
+    if (logo) x.drawImage(logo, 64, 56, 72, 72);
+    txt(t("appName"), 152, 112, `52px ${T}`, "#ffc21a");
+    // jugador
+    let ix = 64; if (withPics && pIc) { x.save(); x.beginPath(); x.roundRect(64, 180, 130, 130, 26); x.clip(); x.drawImage(pIc, 64, 180, 130, 130); x.restore(); rr(64, 180, 130, 130, 26, null, "#ffc21a"); ix = 218; }
+    fit(clean(P.name), ix, 262, 80, "#fff", 560 - ix + 64);
+    txt(P.tag, ix, 306, `800 30px ${F}`, "#c9cbe6");
+    if (P.club) txt(clean(P.club.name), 64, 360, `800 30px ${F}`, "#8f93b8", 520);
+    // liga de clasificatoria
+    if (rk) { rr(64, 392, 520, 120, 26, "rgba(255,255,255,.07)"); let lx = 90; if (withPics && lgIm) { x.drawImage(lgIm, 82, 402, 100, 100); lx = 196; } txt(t("rankedNow").toUpperCase(), lx, 436, `800 22px ${F}`, "#8f93b8"); fit(league(rk.name), lx, 484, 46, "#fff", 560 - lx + 10); if (rk.elo != null) { x.textAlign = "right"; txt(fmt(rk.elo) + " elo", 564, 436, `800 22px ${F}`, "#ffc21a"); x.textAlign = "left"; } }
+    // fichas principales
+    const tiles = [[fmt(P.trophies), t("totalTrophies"), "#ffc21a", "#141b3a"], [fmt(P.totalPrestige ?? list.reduce((s, b) => s + prest(b.trophies), 0)), t("totalPrestige"), "#2a3577", "#fff"], [fmt((P.soloWins || 0) + (P.duoWins || 0) + (P.wins3v3 || 0)), t("winsTotal"), "#2a3577", "#fff"]];
+    tiles.forEach(([v, l, bg, fg], i) => { const tx = 64 + i * 324, ty = 668; rr(tx, ty, 304, 150, 28, bg); if (!i) { x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(tx, ty + 140, 304, 0); } fit(v, tx + 26, ty + 80, 60, fg, 252); txt(l, tx + 26, ty + 122, `800 24px ${F}`, i ? "#c9cbe6" : "#141b3a", 252); });
+    // forma (lo que no sale en el juego)
+    txt(es ? "MI FORMA AHORA" : "MY CURRENT FORM", 64, 878, `800 24px ${F}`, "#ff3d7f");
+    rr(64, 896, 952, 200, 30, "rgba(255,255,255,.06)");
+    if (wr != null) { const cx = 164, cy = 980, R = 66; x.lineWidth = 20; x.lineCap = "round"; x.strokeStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.stroke(); x.strokeStyle = wr >= 55 ? "#2bd47d" : wr >= 45 ? "#ffc21a" : "#ff3d7f"; x.beginPath(); x.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * wr / 100); x.stroke(); x.textAlign = "center"; txt(wr + "%", cx, cy + 6, `42px ${T}`, "#fff"); txt(es ? "victorias" : "wins", cx, cy + 34, `800 18px ${F}`, "#c9cbe6"); txt(es ? `últimas ${recent.length} partidas` : `last ${recent.length} games`, cx, 1088, `800 18px ${F}`, "#8f93b8"); x.textAlign = "left"; }
+    const facts = [];
+    if (wk != null) facts.push([trIm, (wk > 0 ? "+" : "") + fmt(wk), es ? "copas en 7 días" : "trophies in 7 days", wk >= 0 ? "#2bd47d" : "#ff3d7f"]);
+    if (stk?.streak >= 2) facts.push([fireIm, `${stk.streak}`, (es ? "racha con " : "streak with ") + stk.nice, "#ffc21a"]);
+    if (modes[0]) facts.push([null, modes[0][1] + "%", (es ? "en " : "in ") + modeName(modes[0][0]), "#fff"]);
+    const fx = wr != null ? 290 : 96, fw = wr != null ? 710 : 900;
+    facts.slice(0, 3).forEach(([im, v, l, c], i) => { const colW = fw / Math.min(3, facts.length), px = fx + i * colW, py = 1000; if (withPics && im) x.drawImage(im, px, py - 50, 40, 40); fit(v, px + (withPics && im ? 48 : 0), py - 14, 44, c, colW - 60); txt(l, px, py + 30, `800 22px ${F}`, "#c9cbe6", colW - 16); });
+    if (wr != null && facts.length) { /* separador */ }
+    // curva de copas (si hay días)
+    const sp = tot.slice(-14);
+    // top 3
+    txt(es ? "MIS MEJORES BRAWLERS" : "MY TOP BRAWLERS", 64, 1150, `800 24px ${F}`, "#ff3d7f");
+    if (sp.length >= 3) { const mn = Math.min(...sp), mx = Math.max(...sp) || 1, sx = 700, sw = 316, sy = 1128, sh = 26; x.strokeStyle = "#ffc21a"; x.lineWidth = 4; x.lineJoin = "round"; x.beginPath(); sp.forEach((v, i) => { const px = sx + i / (sp.length - 1) * sw, py = sy + sh - (mx > mn ? (v - mn) / (mx - mn) * sh : sh / 2); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.textAlign = "right"; txt(es ? `copas · ${sp.length} días` : `trophies · ${sp.length} days`, 1016, 1150 + 2, `800 18px ${F}`, "#8f93b8"); x.textAlign = "left"; }
+    [t1, t2, t3].forEach((im, i) => { const b = top3[i]; if (!b) return; const tx = 64 + i * 324, ty = 1166; rr(tx, ty, 304, 96, 24, i ? "#2a3577" : "#3a2f7a"); let nx = tx + 22; if (withPics && im) { x.drawImage(im, tx + 12, ty + 10, 76, 76); nx = tx + 98; } txt(b.nice, nx, ty + 42, `800 28px ${F}`, "#fff", tx + 290 - nx); txt(fmt(b.trophies), nx, ty + 80, `34px ${T}`, "#ffc21a"); });
+    // pie
+    x.fillStyle = "#ff3d7f"; x.fillRect(0, H - 64, W, 64);
+    txt(location.host + location.pathname, 64, H - 22, `800 26px ${F}`, "#fff");
+    x.textAlign = "right"; txt(t("unofficial"), W - 40, H - 24, `600 16px ${F}`, "rgba(255,255,255,.8)", 420); x.textAlign = "left";
   };
   draw(true);
   let blob = await new Promise(r => { try { cv.toBlob(r, "image/png"); } catch { r(null); } });

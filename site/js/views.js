@@ -74,7 +74,8 @@ function vPerfil() {
     <div class="st"><b>${fmt(P.totalPrestige ?? list.reduce((s, b) => s + prest(b.trophies), 0))}</b><span>${t("totalPrestige")}</span></div>
     <div class="st"><b>${owned}${total ? "/" + total : ""}</b><span>${t("cBrawlers")}</span></div>
   </div>
-  <div class="cols">
+  <div class="cols pcols">
+    <div class="stack">
     <div class="box"><h3>${t("rankedTitle")}</h3>
       ${rk ? `<div class="league lg">${leagueImg(rk, 72)}<div><b class="big2">${esc(league(rk.name))}</b>${rk.elo != null ? `<span>${fmt(rk.elo)} elo</span>` : ""}</div></div>
         ${row(t("seasonBest"), esc(league(rk.seasonBest)))}${row(`<span class="cell-i">${leagueImg(rk, 26, true)}${t("allTimeBest")}</span>`, esc(league(rk.bestName)) + (rk.bestElo != null ? ` · ${fmt(rk.bestElo)} elo` : ""))}` : `<p class="muted">${t("noRanked")}</p>`}
@@ -85,22 +86,19 @@ function vPerfil() {
       ${hbar(t("duo"), pctW(P.duoWins), fmt(P.duoWins || 0), pctW(P.duoWins) + " %")}
       ${hbar("3c3 / 3v3", pctW(P.wins3v3), fmt(P.wins3v3 || 0), pctW(P.wins3v3) + " %")}
     </div>
-  </div>
-  <div class="cols" style="margin-top:20px">
-    <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? ` <span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
     <div class="box"><h3>${t("prestigeDist")}</h3>
       ${[0, 1, 2, 3].map(k => hbar(k === 0 ? t("noPrestige") : k === 3 ? t("ms.p", { n: "3+" }) : t("ms.p", { n: k }), Math.round(pr[k] / Math.max(1, owned) * 100), pr[k], "")).join("")}
     </div>
-  </div>
-  <div class="cols" style="margin-top:20px">
-    <div class="box"><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
-      <h3 style="margin-top:16px">${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div>
     <div class="box"><h3>${t("powerDist")}</h3>
       <div class="vb">${pw.map((v, i) => `<div><b style="bottom:calc(${v / pwMax * 80}% + 22px)">${v || ""}</b><i style="height:${v / pwMax * 80}%;background:${i === 10 ? "var(--g)" : "var(--y)"}"></i><span>${i + 1}</span></div>`).join("")}</div>
 
     </div>
-  </div>
-  <div class="box" style="margin-top:20px"><h3>${t("moreData")}</h3><div class="pchips mdata">
+    </div>
+    <div class="stack">
+    <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
+    <div class="box"><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
+      <h3 style="margin-top:16px">${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div>
+  <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">
     <span class="pchip">${t("level")} <b>${fmt(P.expLevel)}</b>${P.expPoints != null ? ` <small class="muted">${fmt(P.expPoints)} XP</small>` : ""}</span>
     ${P.fameTier ? `<span class="pchip">${t("fame")} <b>${esc(pretty(P.fameTier))}</b>${P.fame ? ` · ${fmt(P.fame)}` : ""}</span>` : ""}
     <span class="pchip">${t("brawlersMax")} <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
@@ -109,6 +107,9 @@ function vPerfil() {
     ${P.champ ? `<span class="pchip">✓ ${t("champ")}</span>` : ""}
     ${P.nameColor ? `<span class="pchip">${t("nameColor")} <span class="swatch" style="background:${esc("#" + String(P.nameColor).slice(-6))}"></span></span>` : ""}
   </div></div>
+    </div>
+  </div>
+
 
 `;
 }
@@ -437,15 +438,12 @@ function vAnalisis() {
   <div class="box" style="margin-bottom:20px"><h3>${t("tips")}</h3>${tips.length ? `<ul class="tips">${tips.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="muted">${t("noTips")}</p>`}</div>
   <div class="cols">
     <div class="box"><h3>${t("byMode")}</h3>${modes.map(x => hbar(modeName(x.m), x.wr, x.wr + " %", x.a.length)).join("") || `<p class="muted">—</p>`}<p class="muted small">${t("minGames")}</p></div>
-    <div class="box"><h3>${t("byHour")}</h3>${blocks.filter(x => x.a.length).map(x => hbar(x.h, x.wr, x.wr + " %", x.a.length)).join("")}</div>
+    <div class="stack"><div class="box"><h3>${t("byHour")}</h3>${blocks.filter(x => x.a.length).map(x => hbar(x.h, x.wr, x.wr + " %", x.a.length)).join("")}</div>${soloR.length >= 3 || duoR.length >= 3 ? `<div class="box"><h3>${t("sdPlaces")}</h3>` : ""}${soloR.length >= 3 ? `<p class="muted small">${t("solo")} · ${soloR.length} ${t("gamesN")}</p>` + places(soloR, 10) : ""}${duoR.length >= 3 ? `<p class="muted small" style="margin-top:14px">${t("duo")} · ${duoR.length} ${t("gamesN")}</p>` + places(duoR, 5) : ""}${soloR.length >= 3 || duoR.length >= 3 ? "</div>" : ""}</div>
   </div>
   <div class="box" style="margin-top:20px"><h3>${t("byBrawler")}</h3>
     <table class="tbl brtbl"><thead><tr><th>${t("brawler")}</th><th class="n">${es ? "Part." : "Games"}</th><th class="n">${t("wl")}</th><th class="n">%</th>${aT === "ranked" ? "" : `<th class="n hide-m">${es ? "Copas/part." : "Tr./game"}</th><th class="n">${es ? "Copas" : "Trophies"}</th>`}</tr></thead><tbody>
     ${brs.map(x => { const w = x.a.filter(isWin).length; return `<tr><td>${brLink({ id: x.a[0]?.br?.id || brId({ name: x.n }) }, `<span class="cell-i">${brImg({ name: x.n, id: x.a[0]?.br?.id }, 26)}<span class="nm">${esc(pretty(x.n))}</span></span>`)}</td><td class="n">${x.a.length}</td><td class="n">${w}–${x.a.length - w}</td><td class="n"><b class="${x.wr >= 55 ? "pos" : x.wr < 45 ? "neg" : ""}">${x.wr}</b></td>${aT === "ranked" ? "" : `<td class="n hide-m ${x.tc > 0 ? "up" : x.tc < 0 ? "down" : ""}">${sign1(x.tc)}</td><td class="n ${x.net > 0 ? "up" : x.net < 0 ? "down" : ""}">${sign(x.net)}</td>`}</tr>`; }).join("")}
     </tbody></table></div>
-  <div class="cols" style="margin-top:20px">
-    ${soloR.length >= 3 || duoR.length >= 3 ? `<div class="box"><h3>${t("sdPlaces")}</h3>` : ""}${soloR.length >= 3 ? `<p class="muted small">${t("solo")} · ${soloR.length} ${t("gamesN")}</p>` + places(soloR, 10) : ""}${duoR.length >= 3 ? `<p class="muted small" style="margin-top:14px">${t("duo")} · ${duoR.length} ${t("gamesN")}</p>` + places(duoR, 5) : ""}${soloR.length >= 3 || duoR.length >= 3 ? "</div>" : ""}
-    </div>
   </div>
   ${rivalsBox(sel)}
   ${favs().length ? `<div class="box" style="margin-top:20px"><h3>${t("compareTitle")}</h3>${cmp}</div>` : ""}
@@ -523,7 +521,7 @@ function vClub() {
   ${c.description ? `<p class="sub">${esc(clean(c.description))}</p>` : ""}
   <div class="clubgrid">
     <div class="cg-main">
-      <div class="stats">
+      <div class="stats cstats">
         <div class="st hl"><b>${fmt(c.trophies)}</b><span>${t("clubTrophies")}</span></div>
         <div class="st"><b>${ms.length}/30</b><span>${t("members")}</span></div>
         <div class="st"><b>${me ? me.pos + "º" : fmt(c.requiredTrophies || 0)}</b><span>${me ? t("yourPos") : t("requiredT")}</span></div>
@@ -631,9 +629,9 @@ function vPros() {
       <div class="tools"><input type="search" id="proq" placeholder="${esc(t("searchPro"))}" value="${esc(settings.proQ || "")}">
         ${q ? "" : `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${scope !== "local"}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${scope === "local"}">${esc(t("country", { c: cc }))}</button></div>`}</div>
       <table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>
-      ${res.slice(0, q ? 50 : (window.proN || 15)).map(p => { const sp = sumBy.get(p.tag); return `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a> <a class="lnk" href="${esc(profileUrl(p.tag))}" target="_blank" rel="noopener" title="${esc(t("openNewTab"))}" aria-label="${esc(t("openNewTab"))}">↗</a><br><small class="muted">${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: sp?.clubTag }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n">${fmt(p.trophies)}</td><td class="n">${star(p)}</td></tr>`; }).join("") || `<tr><td colspan="4">${t("noMatch")}</td></tr>`}
+      ${res.slice(0, q ? 50 : (window.proN || 10)).map(p => { const sp = sumBy.get(p.tag); return `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a> <a class="lnk" href="${esc(profileUrl(p.tag))}" target="_blank" rel="noopener" title="${esc(t("openNewTab"))}" aria-label="${esc(t("openNewTab"))}">↗</a><br><small class="muted">${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: sp?.clubTag }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n">${fmt(p.trophies)}</td><td class="n">${star(p)}</td></tr>`; }).join("") || `<tr><td colspan="4">${t("noMatch")}</td></tr>`}
       </tbody></table>
-      ${!q ? `<div class="morebar">${res.length > (window.proN || 15) ? `<button id="proMore">${t("seeMore", { n: Math.min(15, res.length - (window.proN || 15)) })}</button>` : ""}${(window.proN || 15) > 15 ? `<button id="proLess">${t("seeLess")}</button>` : ""}</div>` : ""}
+      ${!q ? `<div class="morebar">${res.length > (window.proN || 10) ? `<button id="proMore">${t("seeMore", { n: Math.min(10, res.length - (window.proN || 10)) })}</button>` : ""}${(window.proN || 10) > 10 ? `<button id="proLess">${t("seeLess")}</button>` : ""}</div>` : ""}
       <p class="muted small">${t("rankNote")}</p>
     </div>
     <div class="box"><div class="row"><h3 style="margin:0">${t("proPicks")}</h3>${ptypeSeg()}</div>${ptypeNote()}<div class="row" style="margin-top:6px">
@@ -723,12 +721,12 @@ function vMeta() {
   <div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:14px">${ptypeSeg()}</div>${ptypeNote()}
   <div class="box" style="margin-bottom:20px"><h3>${t("forEvents")}</h3><p class="muted small" style="margin:-4px 0 8px">${L() === "es" ? "Fuente" : "Source"}: ${useCom ? t("srcCom") : t("srcPros")}</p>
     ${evRows ? `<div class="scroll"><table class="tbl evt"><tbody>${evRows}</tbody></table></div>` : `<p class="muted">${t("noRotation")}</p>`}</div>
-  <div class="cols" style="margin-bottom:20px">
+  <div class="metagrid">
     ${patchBox()}
     <div class="box"><h3>${t("trendTitle")}</h3>
       ${tr === undefined ? loadingBox() : !tr ? `<p class="muted">${t("trendSoon")}</p>` : tr.few ? `<p class="muted">${t("trendFew", { n: tr.few })}</p>` : `<div class="trg"><div><h4 class="up">${t("goingUp")}</h4><ul class="trl">${tr.up.map(trow).join("") || `<li class="muted">—</li>`}</ul></div><div><h4 class="down">${t("goingDown")}</h4><ul class="trl">${tr.down.map(trow).join("") || `<li class="muted">—</li>`}</ul></div></div>`}
       <p class="muted small">${t("trendNote")}</p>
-      ${comTop.length ? `<h4 style="margin-top:16px">${t("comTop", { n: fmt(stats.games) })}</h4>${comTop.map(x => hbar(pretty(x.name), x.wr, x.wr + " %", x.n, brLink({ name: x.name }, brImg({ name: x.name }, 22)))).join("")}<p class="muted small">${t("comTopNote")}</p>` : ""}
+      ${comTop.length ? `<h4 style="margin-top:16px">${t("comTop", { n: fmt(stats.games) })}</h4><div class="ctop">${comTop.map(x => hbar(pretty(x.name), x.wr, x.wr + " %", x.n, brLink({ name: x.name }, brImg({ name: x.name }, 22)))).join("")}</div><p class="muted small">${t("comTopNote")}</p>` : ""}
     </div>
   </div>
   <div class="box" style="margin-bottom:20px"><div class="row"><h3 style="margin:0">${t("tierAuto")}</h3><div class="seg"><button class="chip" data-tsrc="com" aria-pressed="${!!useCom}">${t("srcCom2")}</button><button class="chip" data-tsrc="pros" aria-pressed="${!useCom}">${t("srcPros")}</button></div></div>
@@ -842,9 +840,9 @@ function vGuias() {
   const i = g.findIndex(x => x.id === id), x = g[i], prev = g[i - 1], next = g[i + 1];
   const nav = (y, lbl) => y ? `<a class="box gnav" href="#guia-${esc(y.id)}"><small class="muted">${lbl}</small><b>${esc(y.title)}</b></a>` : "<span></span>";
   return `<h2>${t("tabs.guias")}</h2>
-  <nav class="gchips" aria-label="${t("tabs.guias")}">${g.map(y => `<a class="chip" href="#guia-${esc(y.id)}" aria-current="${y.id === id ? "page" : "false"}">${esc(y.title)}</a>`).join("")}</nav>
-  <article class="box guidepg"><div class="gph">${x.icon || ""}<h2>${esc(x.title)}</h2></div><div class="gbody">${x.body}</div></article>
-  <div class="gnavs">${nav(prev, L() === "es" ? "Anterior" : "Previous")}${nav(next, L() === "es" ? "Siguiente" : "Next")}</div>`;
+  <div class="gwrap"><nav class="gchips" aria-label="${t("tabs.guias")}">${g.map(y => `<a class="chip" href="#guia-${esc(y.id)}" aria-current="${y.id === id ? "page" : "false"}">${esc(y.title)}</a>`).join("")}</nav>
+  <div class="gmain"><article class="box guidepg"><div class="gph">${x.icon || ""}<h2>${esc(x.title)}</h2></div><div class="gbody">${x.body}</div></article>
+  <div class="gnavs">${nav(prev, L() === "es" ? "Anterior" : "Previous")}${nav(next, L() === "es" ? "Siguiente" : "Next")}</div></div></div>`;
 }
 
 // ───────── vista: historial ─────────
