@@ -222,7 +222,7 @@ function lastGame(it, tag) {
   const team = teams.find(tm => tm.some(x => x.tag === me)) || [];
   const self = team.find(x => x.tag === me) || (bt.players || []).find(x => x.tag === me);
   const mates = bt.players && !bt.teams ? [] : team.filter(x => x.tag !== me).map(x => ({ tag: x.tag, name: x.name }));
-  return { t: parseBT(it.battleTime).getTime(), mode: it.event?.mode || bt.mode || "", map: it.event?.map || "", br: self?.brawler?.name || self?.brawlers?.[0]?.name || "", mates };
+  return { tag: normTag(tag), bt: it.battleTime, t: parseBT(it.battleTime).getTime(), mode: it.event?.mode || bt.mode || "", map: it.event?.map || "", br: self?.brawler?.name || self?.brawlers?.[0]?.name || "", mates };
 }
 const proLiveNote = () => proLiveAt ? (L() === "es" ? `Copas y liga en directo (${new Date(proLiveAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}).` : `Live trophies and league (${new Date(proLiveAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}).`) : "";
 const itemNames = a => (a || []).map(x => x?.name).filter(Boolean);

@@ -95,7 +95,7 @@ function vPerfil() {
     </div>
     </div>
     <div class="stack">
-    <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
+    <div class="box"><h3>${t("topBrawlers")}</h3>${(() => { const wb = new Map(); for (const g of battles) if (g.br?.name && isWin(g)) wb.set(g.br.name, (wb.get(g.br.name) || 0) + 1); const es = L() === "es"; return top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}${wb.get(b.name) ? `<span class="bwins" title="${es ? "Victorias en tus partidas guardadas (hasta 60 días)" : "Wins in your saved games (up to 60 days)"}">${wb.get(b.name)} ${es ? "vict." : "wins"}</span>` : ""}`, fmt(b.trophies))).join("") + `<p class="muted small">${es ? "Las victorias son de tus partidas guardadas (hasta 60 días); el juego no da el total por brawler." : "Wins come from your saved games (up to 60 days); the game doesn't give per-brawler totals."}</p>`; })()}</div>
     <div class="box"><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
       <h3 style="margin-top:16px">${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div>
   <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">${recordChips()}
@@ -173,7 +173,7 @@ function vBrawlers() {
       <div class="r1"><h3 class="bn">${brLink(b, brImg(b, 44) + `<span>${esc(b.nice)}</span>`)}</h3><span class="tags">${(b.streak || 0) >= 3 ? `<span class="tag hot" title="${t("streakNow")}">${ui("fire", 14)} ${b.streak}</span>` : ""}${p ? `<span class="tag p">P${p}</span>` : b.trophies >= 750 ? `<span class="tag">${t("skin")}</span>` : ""}</span></div>
       <div class="bar"><i style="width:${pct(b)}%"></i></div>
       <div class="meta"><span><b>${fmt(b.trophies)}</b> → ${fmt(tg)}${goalOf(b) ? "" : " (" + msName(tg) + ")"}</span><span>${games(tg - b.trophies)} ${t("games")}</span></div>
-      ${b.skin || b.maxStreak ? `<div class="meta"><span>${b.skin ? "🎨 " + esc(pretty(b.skin)) : ""}</span>${b.maxStreak ? `<span>${t("maxStreak")} ${b.maxStreak}</span>` : ""}</div>` : ""}
+      ${b.skin || b.maxStreak ? `<div class="meta"><span>${b.skin ? SKIN_ICO(15) + " " + esc(pretty(b.skin)) : ""}</span>${b.maxStreak ? `<span>${t("maxStreak")} ${b.maxStreak}</span>` : ""}</div>` : ""}
       <div class="meta"><span>${t("power")} ${esc(b.power)} · ${t("best")} ${fmt(b.highestTrophies)}</span>${d ? `<span class="${d > 0 ? "up" : "down"}">${sign(d)} ${t("today")}</span>` : ""}</div>
       <div class="r4"><label for="g-${b.id}">${t("myGoal")}</label><input id="g-${b.id}" type="number" min="0" step="25" placeholder="${t("auto")}" value="${my.goals[b.id] ?? ""}" data-g="${b.id}"><button class="${inQ ? "in" : ""}" data-q="${b.id}">${inQ ? t("inQueue") : t("goal")}</button></div>
     </div>`;
@@ -631,11 +631,12 @@ const rarName = r => L() === "es" ? ({ "Rare": "Especial", "Super Rare": "Supere
 // ───────── vista: pros ─────────
 function proLastHtml(g) {
   if (!g?.t) return "";
-  const m = Math.max(0, Math.round((Date.now() - g.t) / 60000)), on = m < 10;
-  const when = m < 1 ? (L() === "es" ? "ahora mismo" : "just now") : m < 60 ? t("agoM", { n: m }) : m < 2880 ? t("agoH", { n: Math.round(m / 60) }) : t("daysAgo", { n: Math.round(m / 1440) });
-  const br = g.br ? brN(g.br, `${brImg({ name: g.br }, 18)} ${esc(pretty(g.br))}`) : "";
-  const mates = g.mates.length ? (L() === "es" ? " con " : " with ") + g.mates.slice(0, 2).map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ") + (g.mates.length > 2 ? ` +${g.mates.length - 2}` : "") : "";
-  return `<span class="plast${on ? " on" : ""}"><i></i>${L() === "es" ? "Última partida" : "Last game"} ${when}${br ? " · " + br : ""}${g.mode ? " · " + esc(modeName(g.mode)) : ""}${mates}</span>`;
+  const es = L() === "es", m = Math.max(0, Math.round((Date.now() - g.t) / 60000)), on = m < 10;
+  const when = m < 1 ? (es ? "ahora mismo" : "just now") : m < 60 ? t("agoM", { n: m }) : m < 2880 ? t("agoH", { n: Math.round(m / 60) }) : t("daysAgo", { n: Math.round(m / 1440) });
+  const href = g.tag && g.bt ? `#partida-${esc(g.tag)}~${encodeURIComponent(g.bt)}` : "";
+  const main = `${g.br ? brImg({ name: g.br }, 18) : ""}<span>${es ? "Última partida" : "Last game"} ${when}${g.mode ? " · " + esc(modeName(g.mode)) : ""}</span>`;
+  const mates = g.mates.length ? `<span class="pmates">${es ? "con" : "with"} ${g.mates.slice(0, 2).map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ")}${g.mates.length > 2 ? ` +${g.mates.length - 2}` : ""}</span>` : "";
+  return `<span class="plast${on ? " on" : ""}"><i></i>${href ? `<a class="blink plink" href="${href}" title="${es ? "Ver la partida" : "Open the game"}">${main}</a>` : main}${mates}</span>`;
 }
 function rkAlt(kind, scope, cc) {
   const es = L() === "es", n = window.rkN || 10;
@@ -828,7 +829,8 @@ function vPartida() {
   const od = own ? proData(own) : null;
   if (od === undefined) return loadingBox();
   const back = own ? `<a class="back" href="#pro-${esc(own)}">‹ ${esc(clean(od?.name || own))}</a>` : `<a class="back" href="#historial">‹ ${t("history")}</a>`;
-  const b = (own ? od?.battles || [] : battles).find(x => x.t === gt);
+  let b = (own ? od?.battles || [] : battles).find(x => x.t === gt);
+  if (!b && own && API()) { const lv = got("plive:" + own, null, null, async () => (await fetchLive(own)).battles); if (lv === undefined) return loadingBox(); b = (lv || []).find(x => x.t === gt); }
   if (!b) return back + `<div class="empty">${es ? "No encuentro esa partida (se guardan los últimos 60 días)." : "Game not found (the last 60 days are kept)."}</div>`;
   MU();
   const me = own || String(cur() || "").replace("#", ""), win = isWin(b), myBr = b.br?.name;
@@ -838,7 +840,7 @@ function vPartida() {
   const chip = (txt, cls = "") => `<span class="pchip ${cls}">${txt}</span>`;
   const prow = p => { const [tag, name, br, tr, pw, , bot] = p; const isMe = tag === me, star = b.sp && b.sp === tag;
     return `<li class="${isMe ? "me" : ""}">${br ? brLink({ name: br }, brImg({ name: br }, 36)) : `<span class="abph"></span>`}<div><b>${bot ? esc(name || "Bot") : `<a class="blink" href="#pro-${esc(tag)}">${esc(name || tag)}</a>`}</b><small>${br ? brLink({ name: br }, esc(pretty(br))) : ""}</small></div>
-    <div class="pchips">${isMe ? chip(own ? esc(clean(name || tag)) : es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : fmt(tr) + " 🏆") : ""}</div></li>`; };
+    <div class="pchips">${isMe ? chip(own ? esc(clean(name || tag)) : es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : ui("trophy", 14) + " " + fmt(tr)) : ""}</div></li>`; };
   const avgOf = l => { const v = l.filter(p => !p[6]); const a = k => { const x = v.map(p => p[k]).filter(n => typeof n === "number"); return x.length ? Math.round(x.reduce((s, n) => s + n, 0) / x.length * 10) / 10 : null; }; return { tr: a(3), pw: a(4) }; };
   let teams = "";
   if (b.pl?.length) {
@@ -851,7 +853,7 @@ function vPartida() {
       const ordered = mine > 0 ? [groups[mine], ...groups.filter((_, i) => i !== mine)] : groups;
       teams = `<div class="cols" style="margin-top:16px">${ordered.map((g, i) => { const av = avgOf(g); return `<div class="box"><h3>${groups.length === 2 ? (i === 0 ? (own ? (es ? "Su equipo" : "Their team") : es ? "Tu equipo" : "Your team") : (es ? "Rivales" : "Opponents")) : (es ? `Equipo ${i + 1}` : `Team ${i + 1}`)}</h3><p class="muted small" style="margin-top:-4px">${av.tr != null ? (ranked ? (es ? "Rango medio " : "Avg rank ") + esc(rankName(Math.round(av.tr))) : fmt(Math.round(av.tr)) + (es ? " copas de media" : " avg trophies")) : ""}${av.pw != null ? ` · ${es ? "nivel medio" : "avg level"} ${av.pw}` : ""}</p><ul class="plist">${g.map(prow).join("")}</ul></div>`; }).join("")}</div>`; }
   } else if (b.op || b.mt) {
-    const r = (x, who) => `<li>${brImg({ name: x[0] }, 36)}<div><b>${brLink({ name: x[0] }, esc(pretty(x[0])))}</b><small>${who}</small></div><div class="pchips">${x[2] != null ? chip((es ? "nv. " : "lvl ") + x[2]) : ""}${x[1] != null ? chip(fmt(x[1]) + " 🏆") : ""}</div></li>`;
+    const r = (x, who) => `<li>${brImg({ name: x[0] }, 36)}<div><b>${brLink({ name: x[0] }, esc(pretty(x[0])))}</b><small>${who}</small></div><div class="pchips">${x[2] != null ? chip((es ? "nv. " : "lvl ") + x[2]) : ""}${x[1] != null ? chip(ui("trophy", 14) + " " + fmt(x[1])) : ""}</div></li>`;
     teams = `<div class="cols" style="margin-top:16px"><div class="box"><h3>${own ? (es ? "Su equipo" : "Their team") : es ? "Tu equipo" : "Your team"}</h3><ul class="plist">${(b.mt || []).map(x => r(x, es ? "compañero" : "teammate")).join("")}</ul></div><div class="box"><h3>${es ? "Rivales" : "Opponents"}</h3><ul class="plist">${(b.op || []).map(x => r(x, es ? "rival" : "opponent")).join("")}</ul></div></div>
     <p class="muted small">${es ? "Esta partida es anterior al detalle completo: solo se guardaron los brawlers de cada equipo." : "This game predates full details: only each team's brawlers were saved."}</p>`;
   }

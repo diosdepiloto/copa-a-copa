@@ -325,7 +325,7 @@ ${b ? `<div class="box" style="margin-top:20px"><h3>${t("brHistory")}</h3>${line
   </div>
   <div class="box goalrow" style="margin-bottom:20px"><div class="bar"><i style="width:${pct(b)}%"></i></div>
     <div class="r4"><label for="g-${b.id}">${t("myGoal")}</label><input id="g-${b.id}" type="number" min="0" step="25" placeholder="${t("auto")}" value="${my.goals[b.id] ?? ""}" data-g="${b.id}"><button class="${my_queue_has(b.id) ? "in" : ""}" data-q="${b.id}">${my_queue_has(b.id) ? t("inQueue") : t("goal")}</button></div>
-    ${b.skin ? `<span class="muted small gskin">🎨 ${esc(pretty(b.skin))}</span>` : ""}</div>` : ""}
+    ${b.skin ? `<span class="muted small gskin">${SKIN_ICO(15)} ${esc(pretty(b.skin))}</span>` : ""}</div>` : ""}
   <nav class="subnav btabs" aria-label="${es2 ? "Secciones del brawler" : "Brawler sections"}">${BTABS.map(([k, l]) => `<button class="chip" data-btab="${k}" aria-pressed="${k === btab}">${l}</button>`).join("")}</nav>
   <div class="btabbody">${btabBody}</div>`;
 }
@@ -458,7 +458,7 @@ function clubWeek(c, id) {
   if (!rows.length) return "";
   const byTc = [...rows].sort((a, b) => (b.s.tc7 - a.s.tc7) || (b.s.w7 - a.s.w7));
   const mvp = byTc[0], active = [...rows].sort((a, b) => b.s.g7 - a.s.g7)[0], wr = rows.filter(x => x.s.g7 >= 10).sort((a, b) => b.s.w7 / b.s.g7 - a.s.w7 / a.s.g7)[0];
-  const card = (lbl, x, val) => x ? `<div class="mvp"><span class="muted small">${lbl}</span><div class="cell-i">${pIcon(x.m.icon, 36)}<b>${nameBtn(x.m.tag, x.m.name)}</b></div><span class="big2">${val}</span></div>` : "";
+  const card = (lbl, x, val) => x ? `<div class="mvp">${pIcon(x.m.icon, 40)}<div class="mvpt"><span class="muted small">${lbl}</span><b>${nameBtn(x.m.tag, x.m.name)}</b></div><span class="mvpv">${val}</span></div>` : "";
   return `<div class="box" style="margin-bottom:20px"><h3>${t("clubWeek")}</h3>
     <div class="mvpg">${card(ui("trophy", 18) + " " + t("mvp"), mvp, sign(mvp.s.tc7))}${card(ui("sword", 18) + " " + t("mostActive"), active, active.s.g7 + " " + t("gamesN"))}${wr ? card(ui("record", 18) + " " + t("bestWr"), wr, Math.round(wr.s.w7 / wr.s.g7 * 100) + " %") : ""}</div>
     <div class="scroll" style="margin-top:12px"><table class="tbl cwk"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("week")}: ${t("trophiesCap")}</th><th class="n">${t("gamesN")}</th><th class="n">${t("winRate")}</th><th class="n">${t("today")}</th><th>${t("plays")}</th></tr></thead><tbody>

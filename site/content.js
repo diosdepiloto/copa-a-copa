@@ -272,11 +272,26 @@ window.CONTENT.knownPros = [
   { tag: "#JJ92RGPL", name: "Jus", team: "NOVO" },
   { tag: "#9RVPL0Q0P", name: "Arthur", team: "BIG", yt: "ArthurBS" },
   { tag: "#Q22ULY9JY", name: "Marco", team: "Team Heretics" },
+  { tag: "#2LLRJGPVV8", name: "Ferissa", team: "FUT Academy" },
+  { tag: "#82GG2RLQG", name: "ZeyroX", team: "FUT Academy" },
+  { tag: "#9JCG0VY8U", name: "Joker", team: "Reply Totem" },
+  { tag: "#28PU0P9L0", name: "Achapi", team: "FENNEL" },
+  { tag: "#Q0LYU0LY", name: "Ken-G", team: "FENNEL" },
+  { tag: "#9PQQ8GQQ", name: "Filippo", team: "NOVO" },
+  { tag: "#2Y822YJYJC", name: "Decaii", team: "BIG" },
+  { tag: "#2LVGCJ2UQR", name: "Yichy", team: "Creche Brawl" },
+  { tag: "#YUJ8PJ0LR", name: "Snoiy", team: "Team Elektros" },
+  { tag: "#20L88L2J", name: "LeNain", team: "CGN" },
+  { tag: "#2VQCL0LLCC", name: "Agachi", team: "TalentsLab" },
+  { tag: "#8RVLRVYYP", name: "Yei Yei", team: "TalentsLab", yt: "YeiYei" },
+  { tag: "#QURVLPG", name: "Ezlivi", team: "Vatic" },
+  { tag: "#2VP8PRVU02", name: "MMA", team: "NAVI" },
+  { tag: "#CPJ9C20GV", name: "SusiGuy", tw: "susiguybs" },
   { tag: "#P0PULRC", name: "Trebor", tw: "trebor" },
   { tag: "#PUL8UC02C", name: "Ivanoz7", tw: "ivanoz7_" }
 ];
-// Jugadores del top de clasificatoria (tags comprobados con la API): entran siempre en el seguimiento del Top elo
-window.CONTENT.eloSeeds = ["#2VJ8JLPQ9Y", "#29UGLJV2G", "#80V0GRGUY", "#9PCQPQCRP", "#2LCYG0C0G", "#8Q990Q8CQ", "#LJYQLGVJP", "#YLU8LUU2Y", "#220QRRLVV", "#2QP8U809C8", "#9L9UR8GCV"];
+// Jugadores del top de clasificatoria (top 200 de Brawlytix y otros, el elo se comprueba con la API oficial): entran siempre en el seguimiento del Top elo
+window.CONTENT.eloSeeds = ["#2VJ8JLPQ9Y", "#29UGLJV2G", "#80V0GRGUY", "#9PCQPQCRP", "#2LCYG0C0G", "#8Q990Q8CQ", "#LJYQLGVJP", "#YLU8LUU2Y", "#220QRRLVV", "#2QP8U809C8", "#9L9UR8GCV", "#2R0JLJJ9PP", "#2LLJ8RJRR", "#YCY2PVGUU", "#28RYLL9GQ", "#UVQRUVR0", "#2QG9LQQC8Y", "#RY9YL99JV", "#RP88GPGYG", "#9U0R9UJV8", "#80PVPCC29", "#QUYCVC2", "#2VLYL0JU8P", "#2CUGQR0JU", "#QJRPPYPC", "#8PVGLPULG", "#8UCGYJJ8U", "#2QJ8V09CJV", "#P0CVVQJGQ", "#2LLRJGPVV8", "#8JGCCUCVY", "#CUGVUYPG", "#90UGV009J", "#9RVPL0Q0P", "#99LPQ9JPV", "#PG2R9VYRR", "#L9YLVUGG9", "#2Q08C9LVRQ", "#9QVV9YRP8", "#82GG2RLQG", "#JRQGC8VVQ", "#2QJU2V8CP", "#P09CLUVUR", "#LGQRJ2JQJ", "#2VJ0JQGG00", "#VU89Y8G0", "#9JCG0VY8U", "#2022YP0UR", "#P0LV2PG28", "#2RPV2QQRCY", "#28PU0P9L0", "#9YQGRLC0", "#2CQU9V929C", "#2VCUQC9C9R", "#9J0R0GQL", "#2P9PJC0PL", "#CPJ9C20GV", "#YGVJ9Q20Y", "#2VCPJYRY9J", "#9QVJPYCPY", "#UUJY28UJ", "#GJGVPJ0PY", "#98VJCL2PQ", "#28PLCUPG8", "#LPRJPVQ2J", "#QURVLPG", "#8YUG009PY", "#2J9P2QUVU8", "#9C0GR8C8Q", "#2VGYCR8G20", "#9VYGURLG9", "#9GRLL929J", "#89JRJ0Q99", "#JJ92RGPL", "#RQY8VGLLR", "#PCV0VVG2P", "#2JU2L2R8U", "#Y89P8CL9Q", "#2QQRV2GP2", "#LCP0GCLJ0", "#2Q2JRCJU28", "#2YJCV282C8", "#9PQQ8GQQ", "#9JVULRUP8", "#Q02UPQ2YR", "#R90GJ2YLC", "#2GU80UCP8", "#9UY2UPYQC", "#2LVGCJ2UQR", "#2QVJYJLG0", "#G92JP9CV2", "#2G80L80UG", "#JQPPL9C2R", "#PC0R2CPUJ", "#2VQ8CQUUP8", "#Q0LYU0LY", "#2QCCC29QV", "#8V920P00U", "#RQY99YR08", "#VJ8YGJJ0", "#YPLP20298", "#Q000VYV", "#2CQ82VJYLV", "#8V92UYCJ", "#PVY0PC2G", "#2VLQ29VLLY", "#2Y822YJYJC", "#8G28J88R8", "#9G2JUYCPR", "#Y9QVQJ8J", "#Y8YQU2RY8", "#8LGLCU0C", "#8LQR0UU2", "#2PC0J82GQ", "#LGP2VJRG", "#GU9C99PP", "#29C9UJP8Y", "#9LCCUPV", "#P0Q8YQYQ8", "#2PU0GJPULQ", "#RPL8CVYL", "#90V9VYJ8C", "#PLVC02GYY", "#P00Q9JVU", "#L2U9CCVU", "#RPCVGYJPP", "#2Q0L8JQYL9", "#GGP0Y9CY", "#PJ2QC000G", "#Y8CYVQQ2", "#PCG2Q8202", "#800R0GUCYR", "#2VP8PRVU02", "#GP2J22YGQ", "#YP8P2PJGC", "#2YP8YJQP", "#2QRGQY8UR", "#288QR929", "#C2Q9C8QVQ", "#2UG2C2008Q", "#VYVR9U08", "#8RVLRVYYP", "#20YCY2JGG", "#98VLCPLQ", "#2CYYLLLJU2", "#2VPQQYQ22J", "#GRPLLPLR0", "#GYLLVCV2J", "#YUJ8PJ0LR", "#2L2PJGJPQ", "#8UQ8PJV8Q", "#2VP29CCVUQ", "#JJ09PC0P", "#VRCLJYPY", "#P99RG9VYP", "#8R29PY9RJ", "#GGQ20R29Y", "#2VQCJCVCCP", "#90VQGVL9G", "#R0C9GVCQY", "#88YLVCQRL", "#2LPLPL0PV", "#YC08J29", "#2RCQ82G0PY", "#2VQUCQ28P9", "#GQJ89G88", "#YGJQQ0R2Y", "#2V92J09GYL", "#9RVUUYRJ2", "#YJLJP2228", "#2LP2UULP9Q", "#20L88L2J", "#2CQRVRQPR", "#202GJJR28", "#PRQGUG0PV", "#2QLJJUL0VL", "#VYPQQ0JLL", "#LV2YCGJ9", "#2VQCL0LLCC", "#9QQYYVL99", "#YRP92UYLC", "#CQ00V99", "#22VCPY9UJU", "#8280Y2Y92", "#92CU2LLY9", "#8PVVQ8PGG", "#GGQJ0RYYG", "#Y2VGLR9Y", "#GQR0R8LUU", "#PQPR2GQGJ", "#P8J090U8C", "#9RYLPYVPL", "#2Y99CU22U", "#2V88CCV28R", "#2QQJCYLJ8U", "#VRJLJ9VP", "#R0QVU9CC", "#P0L9Y2P8", "#PJ9VPY8RR", "#PJG8QP2PY", "#P800LV", "#VJ9UQRQJ9", "#2P29UUL9Y", "#J9Q8CV8R", "#80G9LGU299"];
 
 window.CONTENT.patch = {
   date: "2026-11-11",
