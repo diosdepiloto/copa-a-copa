@@ -634,7 +634,7 @@ function proLastHtml(g) {
   const es = L() === "es", m = Math.max(0, Math.round((Date.now() - g.t) / 60000)), on = m < 10;
   const when = m < 1 ? (es ? "ahora mismo" : "just now") : m < 60 ? t("agoM", { n: m }) : m < 2880 ? t("agoH", { n: Math.round(m / 60) }) : t("daysAgo", { n: Math.round(m / 1440) });
   const href = g.tag && g.bt ? `#partida-${esc(g.tag)}~${encodeURIComponent(g.bt)}` : "";
-  const main = `${g.br ? brImg({ name: g.br }, 18) : ""}<span>${es ? "Última partida" : "Last game"} ${when}${g.mode ? " · " + esc(modeName(g.mode)) : ""}</span>`;
+  const main = `${g.br ? brImg({ name: g.br }, 18) : ""}<span><span class="lpw">${es ? "Última partida" : "Last game"} </span>${when}${g.mode ? " · " + esc(modeName(g.mode)) : ""}</span>`;
   const mates = g.mates.length ? `<span class="pmates">${es ? "con" : "with"} ${g.mates.slice(0, 2).map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ")}${g.mates.length > 2 ? ` +${g.mates.length - 2}` : ""}</span>` : "";
   return `<span class="plast${on ? " on" : ""}"><i></i>${href ? `<a class="blink plink" href="${href}" title="${es ? "Ver la partida" : "Open the game"}">${main}</a>` : main}${mates}</span>`;
 }

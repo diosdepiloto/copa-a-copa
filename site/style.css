@@ -793,3 +793,5 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .pmates{overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:600px){.pmates{display:none}.tbl td .cell-i>span{min-width:0}}
 .tbl td .plast{width:0;min-width:100%}
+.mvpv{font-size:19px}
+@media(max-width:600px){.lpw{display:none}.mvpv{font-size:17px}.cwk th,.cwk td{padding:6px 5px;font-size:13px}}
