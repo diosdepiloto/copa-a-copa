@@ -842,3 +842,17 @@ td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:
 .pair{align-items:stretch}.pair>.box{display:flex;flex-direction:column}
 .toplist{flex:1;display:flex;flex-direction:column}.toplist .kv{flex:1;align-items:center}.toplist .cell-i img{width:36px;height:36px}
 button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:left}button.copyc:hover .lbl{text-decoration:underline;text-decoration-color:var(--p)}
+/* v80 */
+.lgrid{grid-auto-flow:row dense;align-items:stretch}.lcard.pro{grid-row:span 2}
+.lcard:not(.pro){padding-bottom:6px;gap:2px}.lcard:not(.pro) .lth{height:30px;margin:6px 6px 0}.lcard:not(.pro) .lsince{display:none}.lcard:not(.pro) .lmeta{padding-top:0}
+.lcard:not(.pro) .lbadge,.lcard:not(.pro) .lview{font-size:11px;padding:1px 6px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:20px;align-items:start;margin-bottom:20px}
+.hgrid>.box{margin:0}.hside{grid-template-columns:1fr!important;gap:12px;margin:0}
+@media(max-width:900px){.hgrid{grid-template-columns:1fr}.hside{grid-template-columns:repeat(2,minmax(0,1fr))!important;order:-1}}
+.hgrid .glist{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:1100px){.hgrid .glist{grid-template-columns:1fr}}
+.stats .st span::first-letter,.tbl th::first-letter{text-transform:uppercase}
+.pcols{align-items:stretch}.pcols>.stack{display:flex;flex-direction:column;gap:20px}.pcols>.stack>.box:last-child{flex:1}
+@media(min-width:601px){.tbl td small .plast{display:inline!important;margin-left:6px}.tbl td small{line-height:1.6}}
+.tbl td .prk{padding-top:0;padding-bottom:0}
+.stats .st span{display:block}
+.hside .st{padding:10px 14px}.hside .st b{font-size:26px}

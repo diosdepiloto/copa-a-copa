@@ -112,7 +112,9 @@ document.addEventListener("click", e => {
     followReq(on ? "POST" : "DELETE").then(() => { settings.follow = on ? cur() : null; settings.followNo = false; saveSettings(); toast("✓ " + t(on ? "followDone" : "followRemoved"), "ok"); render(); }, () => { b.disabled = false; toast(t("followErr"), "bad"); });
     return;
   }
-  if (b.id === "histMore") { window.histN = (window.histN || 10) + 20; render(); return; }
+  if (b.id === "histMore") { window.histN = (window.histN || 6) + 20; render(); return; }
+  if (b.id === "histLess") { window.histN = 6; render(); return; }
+  if (b.id === "hMore") { window.hMore = !window.hMore; render(); return; }
   if (b.id === "collMore") { settings.collMore = !settings.collMore; saveSettings(); render(); return; }
   if (b.dataset.tipsall !== undefined) { window.tipsAll = !window.tipsAll; render(); return; }
   if (b.id === "proMore") { window.proN = (window.proN || 10) + 10; render(); return; }

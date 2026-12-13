@@ -414,10 +414,10 @@ function vMap() {
 function vHistorial2() {
   const days = Object.keys(hist.days || {}).sort();
   const intro = `<div class="box hintro"><p>${t("histIntro")}</p></div>`;
-  const es = L() === "es", gN = window.histN || 10;
+  const es = L() === "es", gN = window.histN || 6;
   const games = battles.length ? `<div class="box"><div class="row"><h3 style="margin:0">${es ? "Tus partidas" : "Your games"}</h3><span class="muted small">${es ? "Toca una para ver el detalle" : "Tap one for details"}</span></div>
     <ul class="ev glist" style="margin-top:10px">${battles.slice(0, gN).map(gameRow).join("")}</ul>
-    <div class="morebar">${battles.length > gN ? `<button id="histMore">${t("seeMore", { n: Math.min(20, battles.length - gN) })}</button>` : ""}</div></div>` : "";
+    <div class="morebar">${battles.length > gN ? `<button id="histMore">${t("seeMore", { n: Math.min(20, battles.length - gN) })}</button>` : ""}${gN > 6 ? `<button id="histLess">${t("seeLess")}</button>` : ""}</div></div>` : "";
   if (!days.length) return `<h2>${t("history")}</h2>${games}${intro}<div class="empty">${t("histEmpty")}</div>`;
   const tot = days.map(d => hist.days[d].total);
   const deltas = days.map((d, i) => i ? tot[i] - tot[i - 1] : null);
@@ -428,13 +428,15 @@ function vHistorial2() {
   const selB = settings.histBr && brawlers().some(b => String(b.id) === String(settings.histBr)) ? String(settings.histBr) : "";
   const bdays = selB ? days.filter(d => hist.days[d].b?.[selB] != null) : [];
   const ref = days[Math.max(0, days.length - 8)];
-  const top = brawlers().map(b => ({ b, d: b.trophies - (hist.days[ref]?.b?.[b.id] ?? b.trophies) })).filter(x => x.d).sort((a, b) => b.d - a.d).slice(0, 8);
+  const topAll = brawlers().map(b => ({ b, d: b.trophies - (hist.days[ref]?.b?.[b.id] ?? b.trophies) })).filter(x => x.d).sort((a, b) => b.d - a.d), top = topAll.slice(0, window.hMore ? 15 : 5);
+  const hN = window.hMore ? 14 : 5, hMoreBtn = (len, cap) => len > 5 ? `<div class="morebar"><button id="hMore">${window.hMore ? t("seeLess") : (es ? "Ver más" : "Show more")}</button></div>` : "";
   const st = (v, l) => `<div class="st"><b class="${v > 0 ? "up" : v < 0 ? "down" : ""}">${v == null ? "—" : sign(v)}</b><span>${l}</span></div>`;
-  return `<h2>${t("history")}</h2>${games}
-  <div class="stats" style="margin-top:20px">
+  return `<h2>${t("history")}</h2>
+  <div class="hgrid">${games}
+  <div class="stats hside">
     ${st(days.length > 1 ? last - at(1) : null, t("hToday"))}${st(days.length > 1 ? last - at(7) : null, t("h7"))}${st(days.length > 1 ? last - at(30) : null, t("h30"))}
     <div class="st"><b>${bestI > 0 ? sign(deltas[bestI]) : "—"}</b><span>${bestI > 0 ? t("hBest", { d: dayLbl(days[bestI]) }) : t("hBestNone")}</span></div>
-  </div>
+  </div></div>
   <div class="box"><h3>${t("hPerDay")}</h3>
     ${d30.length > 1 ? dayBarsHtml(d30.slice(-14).map(d => { const v = deltas[days.indexOf(d)]; return { d: new Date(d + "T12:00"), n: v == null ? 0 : 1, v: v || 0 }; })) : `<p class="muted">${t("comeBack")}</p>`}
   </div>
@@ -443,8 +445,8 @@ function vHistorial2() {
     <select id="histBr" aria-label="${t("brawler")}"><option value="">${t("pickBrawler")}</option>${[...brawlers()].sort((a, b) => a.nice.localeCompare(b.nice)).map(b => `<option value="${b.id}" ${String(b.id) === selB ? "selected" : ""}>${esc(b.nice)}</option>`).join("")}</select>${selB ? ` <a class="blink small" href="#brawler-${esc(selB)}">${t("openBrawler")} →</a>` : ""}</div>
     ${selB ? lineChart("hb" + selB, bdays.map(dayLbl), bdays.map(d => hist.days[d].b[selB]), "#ff3d7f") : `<p class="muted">${t("hBrawlerHelp")}</p>`}</div>
   <div class="cols" style="margin-top:20px">
-    <div class="box"><h3>${t("lastDays")}</h3><table class="tbl"><thead><tr><th>${t("day")}</th><th class="n">${t("totalTrophies")}</th><th class="n">${t("change")}</th></tr></thead><tbody>${days.slice(-14).reverse().map(d => { const i = days.indexOf(d), dt = deltas[i]; return `<tr><td>${new Date(d + "T12:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" })}</td><td class="n">${fmt(tot[i])}</td><td class="n ${dt > 0 ? "up" : dt < 0 ? "down" : ""}">${dt == null ? "—" : sign(dt)}</td></tr>`; }).join("")}</tbody></table></div>
-    <div class="box"><h3>${t("weekTop")}</h3>${top.length ? `<table class="tbl"><tbody>${top.map(x => `<tr><td>${brLink(x.b, `<span class="cell-i">${brImg(x.b, 26)}${esc(x.b.nice)}</span>`)}</td><td class="n ${x.d > 0 ? "up" : "down"}">${sign(x.d)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">${t("notEnough")}</p>`}</div>
+    <div class="box"><h3>${t("lastDays")}</h3><table class="tbl"><thead><tr><th>${t("day")}</th><th class="n">${t("totalTrophies")}</th><th class="n">${t("change")}</th></tr></thead><tbody>${days.slice(-hN).reverse().map(d => { const i = days.indexOf(d), dt = deltas[i]; return `<tr><td>${new Date(d + "T12:00").toLocaleDateString(loc(), { weekday: "short", day: "numeric", month: "short" })}</td><td class="n">${fmt(tot[i])}</td><td class="n ${dt > 0 ? "up" : dt < 0 ? "down" : ""}">${dt == null ? "—" : sign(dt)}</td></tr>`; }).join("")}</tbody></table>${hMoreBtn(days.length)}</div>
+    <div class="box"><h3>${t("weekTop")}</h3>${top.length ? `<table class="tbl"><tbody>${top.map(x => `<tr><td>${brLink(x.b, `<span class="cell-i">${brImg(x.b, 26)}${esc(x.b.nice)}</span>`)}</td><td class="n ${x.d > 0 ? "up" : "down"}">${sign(x.d)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">${t("notEnough")}</p>`}${hMoreBtn(topAll.length)}</div>
   </div>`;
 }
 
