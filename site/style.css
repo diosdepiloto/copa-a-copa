@@ -838,3 +838,7 @@ td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:
 .ptiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px}
 @media(min-width:700px){.ptiles{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:699px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptiles .st.hl{grid-column:1/-1}}
 .vlist .pchip{white-space:normal;line-height:1.25}.vlist .pchip b{white-space:nowrap;flex:none}
+.pv{display:grid;grid-template-columns:44px minmax(52px,auto);align-items:center;justify-items:end;gap:8px}.pv .tag{justify-self:start}
+.pair{align-items:stretch}.pair>.box{display:flex;flex-direction:column}
+.toplist{flex:1;display:flex;flex-direction:column}.toplist .kv{flex:1;align-items:center}.toplist .cell-i img{width:36px;height:36px}
+button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:left}button.copyc:hover .lbl{text-decoration:underline;text-decoration-color:var(--p)}

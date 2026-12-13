@@ -96,7 +96,7 @@ function vPerfil() {
     </div>
     <div class="stack">
     <div class="pair">
-    <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
+    <div class="box"><h3>${t("topBrawlers")}</h3><div class="toplist">${top.map((b, i) => row(brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`), `<span class="pv">${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}<b>${fmt(b.trophies)}</b></span>`)).join("")}</div></div>
   <div class="box"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
     <span class="pchip">${ui("xp", 20)}<span class="lbl">${L() === "es" ? "Nivel" : "Level"}</span> <b>${fmt(P.expLevel)}</b></span>
     ${P.fameTier ? `<span class="pchip">${fameIco(P.fameTier, 20)}<span class="lbl">${t("fame")}</span> <b>${esc(fameName(P.fameTier))}</b></span>` : ""}
@@ -104,7 +104,7 @@ function vPerfil() {
     <span class="pchip">${ui("trophy", 20)}<span class="lbl">${t("trophiesAvg")}</span> <b>${fmt(Math.round(P.trophies / Math.max(1, owned)))}</b></span>
     ${P.records?.robo ? `<span class="pchip">${ui("robo", 20)}<span class="lbl">${t("recRobo")}</span> <b>${mmss(P.records.robo)}</b></span>` : ""}${P.records?.bigBrawler ? `<span class="pchip">${ui("sword", 20)}<span class="lbl">${t("recBig")}</span> <b>${mmss(P.records.bigBrawler)}</b></span>` : ""}
     ${P.champ ? `<span class="pchip">✓ ${t("champ")}</span>` : ""}
-    ${P.nameColor ? `<span class="pchip"><span class="swatch big" style="background:${esc("#" + String(P.nameColor).slice(-6))}"></span><span class="lbl">${t("nameColor")}</span></span>` : ""}
+    ${P.nameColor ? (() => { const hx = "#" + String(P.nameColor).slice(-6).toUpperCase(); return `<button class="pchip copyc" data-copy="${esc(hx)}" title="${esc(hx)} · ${L() === "es" ? "pulsa para copiar" : "click to copy"}"><span class="swatch big" style="background:${esc(hx)}"></span><span class="lbl">${t("nameColor")}</span><b class="muted">${esc(hx)}</b></button>`; })() : ""}
   </div></div>
     </div>
     <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
