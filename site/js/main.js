@@ -48,7 +48,8 @@ function render() {
     $("v-" + v).innerHTML = (v === "ajustes" ? VIEWS.ajustes() : "") + `<div class="empty">${msg}</div>` + (!viewTag && !cur() ? findBox() : "");
     return;
   }
-  $("v-" + v).innerHTML = subnav(v) + VIEWS[v]();
+  try { $("v-" + v).innerHTML = subnav(v) + VIEWS[v](); }
+  catch (e) { console.error(e); $("v-" + v).innerHTML = subnav(v) + `<div class="box empty"><p>${L() === "en" ? "This section couldn't load. The rest of the app still works." : "Esta sección no ha podido cargar. El resto de la app sigue funcionando."}</p><button class="pri" onclick="location.reload()">${L() === "en" ? "Reload" : "Recargar"}</button></div>`; }
   chartObs.disconnect();
   document.querySelectorAll(".fig[data-chart]").forEach(f => chartObs.observe(f));
 }
@@ -67,7 +68,7 @@ document.addEventListener("click", e => {
   if (d.f) { filter = d.f; render(); return; }
   if (d.fol) { const f = new Set(favs()); const on = f.has(d.fol); on ? f.delete(d.fol) : f.add(d.fol); settings.follow = [...f]; settings.favNames = { ...(settings.favNames || {}), [d.fol]: d.fname || favName(d.fol) }; saveSettings(); toast((on ? "☆ " : "★ ") + t(on ? "favRemoved" : "favAdded", { n: d.fname || favName(d.fol) }), on ? "" : "ok"); render(); return; }
   if (d.scope) { settings.rkScope = d.scope; saveSettings(); render(); return; }
-  if (d.vsswap != null) { [settings.vsA, settings.vsB] = [settings.vsB, settings.vsA]; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; return; }
+  if (d.vsswap != null) { [settings.vsA, settings.vsB] = [$("vsB").value, $("vsA").value]; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; return; }
   if (d.vsty) { settings.vsTy = d.vsty; saveSettings(); render(); return; }
   if (d.copy) { const el = b; navigator.clipboard?.writeText(d.copy).then(() => { const b = el.querySelector("b"); if (b) { const o = b.textContent; b.textContent = L() === "es" ? "¡Copiado!" : "Copied!"; setTimeout(() => { b.textContent = o; }, 1200); } }).catch(() => {}); return; }
   if (d.stkmore) { window.stkMore = !window.stkMore; render(); return; }
@@ -153,7 +154,7 @@ document.addEventListener("change", e => {
   else if (el.id === "cmpSel") { cmpTag = el.value; render(); }
   else if (el.id === "cmpBr" || el.id === "cmpMode" || el.id === "cmpMap") { const f = { ...(settings.cmpF || {}) }; f[{ cmpBr: "br", cmpMode: "mode", cmpMap: "map" }[el.id]] = el.value || null; if (el.id === "cmpMode") f.map = null; settings.cmpF = f; saveSettings(); render(); }
   else if (el.id === "clubSort") { settings.clubSort = el.value; saveSettings(); render(); }
-  else if (el.id === "vsA" || el.id === "vsB") { settings[el.id] = el.value; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; }
+  else if (el.id === "vsA" || el.id === "vsB") { settings.vsA = $("vsA").value; settings.vsB = $("vsB").value; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; }
   else if (el.id === "rkBr") { settings.rkBr = el.value; saveSettings(); render(); }
   else if (el.id === "proMode") { settings.proMode = el.value; saveSettings(); render(); }
   else if (d.ch != null || d.ct != null) { const c = (my.coll || DEFAULT_COLL).map(x => ({ ...x })), i = +(d.ch ?? d.ct), v = Math.max(0, Math.round(+el.value || 0)); if (d.ch != null) c[i].have = v; else c[i].total = v; my.coll = c; saveMy(); render(); }

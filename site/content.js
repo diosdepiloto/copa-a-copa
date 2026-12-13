@@ -10,6 +10,7 @@ const ICONS = {
   ligas: ICON('<path d="M24 6l14 6v10c0 9-6 16-14 20-8-4-14-11-14-20V12z"/><path d="M24 15l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" stroke="#ff3d7f"/>'),
   mejoras: ICON('<path d="M24 40V14"/><path d="M15 23l9-9 9 9"/><path d="M14 40h20" stroke="#ff3d7f"/>'),
   glosario: ICON('<path d="M12 9h18a6 6 0 0 1 6 6v24H18a6 6 0 0 1-6-6z"/><path d="M18 17h12M18 24h12M18 31h7" stroke="#ff3d7f"/>'),
+  pros: ICON('<path d="M10 31l-2-15 8.5 6.5L24 11l7.5 11.5L40 16l-2 15z"/><path d="M11 36.5h26"/><circle cx="24" cy="25" r="3.2" fill="#ff3d7f" stroke="#ff3d7f"/>'),
   app: ICON('<rect x="15" y="7" width="18" height="34" rx="4"/><path d="M21.5 36.5h5"/><path d="M19.5 19.5l3.2 3.2 6-6.2" stroke="#ff3d7f"/>')
 };
 
@@ -27,7 +28,7 @@ window.CONTENT = {
 <li>Un nivel de prestigio <b>no se pierde</b> aunque luego bajes de copas.</li>
 <li>Los hitos intermedios de cada brawler (como 500 y 750) siguen dando recompensas, así que conviene pasar por ellos con todos.</li>
 </ul>
-<p><b>Estrategia:</b> en vez de subir uno solo muy alto, lleva a varios brawlers cerca de 1000 y remátalos de uno en uno. En la pestaña <b>Metas</b>, «Meta para todos» con 1000 te dice cuántas partidas te faltan para cada uno.</p>`
+<p><b>Estrategia:</b> en vez de subir uno solo muy alto, lleva a varios brawlers cerca de 1000 y remátalos de uno en uno. En <b>Brawlers → Metas</b>, «Meta para todos» con 1000 te dice cuántas partidas te faltan para cada uno.</p>`
       },
       {
         id: "supervivencia", icon: ICONS.supervivencia, title: "Subir copas en supervivencia",
@@ -112,9 +113,22 @@ window.CONTENT = {
 <ul>
 <li><b>Céntrate en pocos brawlers.</b> Repartir recursos entre todos te deja con muchos brawlers flojos. Elige 3 o 4 que te gusten y súbelos primero.</li>
 <li><b>Prioriza mejoras que cambian la partida.</b> Gadgets, habilidades estelares e hipercargas aportan más que unos pocos puntos de vida; revisa en el juego a qué nivel se desbloquean.</li>
-<li><b>Haz las misiones diarias.</b> Son la fuente más constante de recompensas. Apúntalas en <b>Hoy → Tareas del día</b>.</li>
+<li><b>Haz las misiones diarias.</b> Son la fuente más constante de recompensas. En <b>Hoy</b> verás además retos que se marcan solos cuando juegas.</li>
 <li><b>Aprende un brawler de cada tipo:</b> uno de largo alcance, uno de cerca y uno de apoyo. Así tendrás respuesta para casi cualquier mapa.</li>
 <li><b>Juega con amigos o con tu club.</b> Hablar y coordinarse gana más partidas que jugar con desconocidos.</li>
+</ul>`
+      },
+      {
+        id: "pros", icon: ICONS.pros, title: "Pros, rankings y directos",
+        body: `
+<ul>
+<li><b>Ranking de copas:</b> el oficial del juego, mundial o de tu país. Al lado de cada jugador ves su última partida; púlsala para abrirla entera.</li>
+<li><b>Top elo:</b> la API oficial no publica el ranking de la clasificatoria, así que Copa a Copa lo <b>construye por su cuenta</b> revisando a cientos de jugadores de nivel alto cada pocas horas (rankings, rivales de partidas en rangos altos y pros conocidos). Es <b>orientativo</b>: puede faltar alguien que juegue mucho y aparezca poco.</li>
+<li><b>Por brawler:</b> los mejores de cada brawler, en el mundo o en tu país.</li>
+<li><b>Pros conocidos:</b> jugadores de equipos competitivos con su tag verificado. Llevan su equipo al lado del nombre.</li>
+<li><b>Perfil de jugador:</b> pulsa cualquier nombre para ver su rango, sus brawlers, lo que juega en cada modo, sus últimas partidas y cómo te comparas con él. Con ★ lo sigues.</li>
+<li><b>Directos:</b> canales de Brawl Stars en directo ahora mismo en Twitch y YouTube, con los pros conocidos destacados. Puedes filtrar por idioma y plataforma.</li>
+<li><b>Lo que juegan los pros:</b> los brawlers que más eligen los mejores jugadores en sus partidas recientes.</li>
 </ul>`
       },
       {
@@ -122,9 +136,12 @@ window.CONTENT = {
         body: `
 <ul>
 <li><b>Hoy:</b> victorias del día, retos automáticos, rachas y qué jugar en los eventos de ahora.</li>
-<li><b>Metas</b> (en Brawlers):</b> pon una meta con «Meta para todos» o en cada brawler, añádelos a la cola y sigue la «Meta actual».</li>
+<li><b>Perfil:</b> tus mejores brawlers, prestigios, récords, rachas y más datos. Con «Compartir» creas una tarjeta con tu perfil para enviarla.</li>
+<li><b>Historial:</b> tus copas día a día y tus últimas partidas; pulsa una para verla entera. Activa «Guarda tu historial» en Ajustes si quieres que se guarde más allá de las últimas 25 partidas que da el juego.</li>
+<li><b>Brawlers:</b> la ficha de cada brawler, el meta, los counters y <b>Cara a cara</b> para enfrentar a dos brawlers. En <b>Metas</b> pones un objetivo de copas («Meta para todos» o en cada brawler) y la app te dice cuántas partidas te faltan.</li>
 <li><b>Análisis:</b> descubre tu mejor modo, tu mejor franja horaria y los brawlers con los que pierdes copas.</li>
-<li><b>Club y Pros:</b> pulsa el nombre de cualquier jugador para ver sus datos; con ★ sigues a un pro y te comparas con él.</li>
+<li><b>Colección:</b> lo que te falta por conseguir y cuánto oro y puntos de fuerza cuesta mejorarlo todo.</li>
+<li><b>Club y Pros:</b> pulsa el nombre de cualquier jugador para ver su perfil completo; con ★ lo sigues y te comparas con él.</li>
 <li><b><svg class="ilupa" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141b3a"/><circle cx="10.5" cy="10.5" r="5" fill="none" stroke="#ffc21a" stroke-width="2.4"/><path d="M14.3 14.3 18.5 18.5" stroke="#ff3d7f" stroke-width="2.6" stroke-linecap="round"/></svg> Lupa:</b> escribe cualquier tag para ver a ese jugador. «Usar como mi perfil» lo deja como tuyo en este dispositivo.</li>
 <li><b>¿Por qué hay textos en inglés?</b> Algunos datos vienen de la Brawl Stars Wiki y su versión en español va por detrás: las notas del último parche (hasta que la wiki española las publique), parte de «cómo se consigue» de algunos aspectos y los nombres de gadgets y habilidades estelares dentro de los consejos traducidos. Preferimos enseñarlos tal cual a inventar traducciones; en cuanto la wiki española los tiene, la app los cambia sola.</li>
 <li><b>Instálala:</b> en Android, menú ⋮ → «Instalar app»; en iPhone, Compartir → «Añadir a pantalla de inicio».</li>
@@ -141,7 +158,7 @@ window.CONTENT = {
 <li>A prestige level <b>is never lost</b>, even if you drop trophies afterwards.</li>
 <li>Each brawler's in-between milestones (like 500 and 750) still give rewards, so it's worth passing them with everyone.</li>
 </ul>
-<p><b>Strategy:</b> instead of pushing one brawler very high, get several close to 1000 and finish them one by one. In <b>Goals</b>, “Goal for everyone” set to 1000 shows how many games each one needs.</p>`
+<p><b>Strategy:</b> instead of pushing one brawler very high, get several close to 1000 and finish them one by one. In <b>Brawlers → Goals</b>, “Goal for everyone” set to 1000 shows how many games each one needs.</p>`
       },
       {
         id: "supervivencia", icon: ICONS.supervivencia, title: "Pushing trophies in Showdown",
@@ -226,9 +243,22 @@ window.CONTENT = {
 <ul>
 <li><b>Focus on a few brawlers.</b> Spreading resources across everyone leaves you with many weak brawlers. Pick 3 or 4 you enjoy and level them first.</li>
 <li><b>Prioritise game-changing upgrades.</b> Gadgets, Star Powers and Hypercharges matter more than a bit of extra health; check in game which level unlocks each one.</li>
-<li><b>Do your daily quests.</b> They're the steadiest source of rewards. Track them in <b>Today → Daily tasks</b>.</li>
+<li><b>Do your daily quests.</b> They're the steadiest source of rewards. <b>Today</b> also shows challenges that tick themselves off as you play.</li>
 <li><b>Learn one brawler of each type:</b> long range, close range and support. That covers almost any map.</li>
 <li><b>Play with friends or your club.</b> Talking and coordinating wins more games than random teammates.</li>
+</ul>`
+      },
+      {
+        id: "pros", icon: ICONS.pros, title: "Pros, rankings and live streams",
+        body: `
+<ul>
+<li><b>Trophy ranking:</b> the game's official one, global or for your country. Each player's last game is shown next to them; tap it to open the full game.</li>
+<li><b>Top elo:</b> the official API doesn't publish the Ranked leaderboard, so Cup by Cup <b>builds its own</b> by checking hundreds of high-level players every few hours (rankings, opponents from high-rank games and known pros). It's <b>approximate</b>: someone who plays a lot but rarely shows up may be missing.</li>
+<li><b>By brawler:</b> the best players with each brawler, worldwide or in your country.</li>
+<li><b>Known pros:</b> players from competitive teams with a verified tag. Their team is shown next to their name.</li>
+<li><b>Player profile:</b> tap any name to see their rank, brawlers, what they play in each mode, their last games and how you compare. Tap ★ to follow them.</li>
+<li><b>Live:</b> Brawl Stars channels live right now on Twitch and YouTube, with known pros highlighted. Filter by language and platform.</li>
+<li><b>What the pros play:</b> the brawlers top players pick most in their recent games.</li>
 </ul>`
       },
       {
@@ -236,9 +266,12 @@ window.CONTENT = {
         body: `
 <ul>
 <li><b>Today:</b> wins of the day, automatic challenges, streaks and what to play in current events.</li>
-<li><b>Goals</b> (in Brawlers): set goals with “Goal for everyone” or per brawler, queue them and follow the “Current goal”.</li>
+<li><b>Profile:</b> your best brawlers, prestige, records, streaks and more. “Share” makes a card of your profile to send.</li>
+<li><b>History:</b> your trophies day by day and your latest games; tap one to see it in full. Turn on “Save your history” in Settings to keep more than the last 25 games the game provides.</li>
+<li><b>Brawlers:</b> each brawler's page, the meta, counters and <b>Head to head</b> to match two brawlers. In <b>Goals</b> you set a trophy target (“Goal for everyone” or per brawler) and the app tells you how many games are left.</li>
 <li><b>Analysis:</b> find your best mode, best time of day and the brawlers that lose you trophies.</li>
-<li><b>Club and Pros:</b> tap any player's name to see their stats; tap ★ to follow a pro and compare with them.</li>
+<li><b>Collection:</b> what you're still missing and how much gold and power points it costs to max everything.</li>
+<li><b>Club and Pros:</b> tap any player's name to see their full profile; tap ★ to follow them and compare.</li>
 <li><b><svg class="ilupa" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="#141b3a"/><circle cx="10.5" cy="10.5" r="5" fill="none" stroke="#ffc21a" stroke-width="2.4"/><path d="M14.3 14.3 18.5 18.5" stroke="#ff3d7f" stroke-width="2.6" stroke-linecap="round"/></svg> Search:</b> type any tag to view that player. “Use as my profile” keeps it as yours on this device.</li>
 <li><b>Why is some text in another language?</b> Some data comes from the Brawl Stars Wiki. In Spanish, a few parts lag behind the English wiki and are shown as published until they are translated.</li>
 <li><b>Install it:</b> on Android, menu ⋮ → “Install app”; on iPhone, Share → “Add to Home Screen”.</li>

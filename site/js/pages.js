@@ -536,58 +536,70 @@ async function shareCard() {
 const LEGAL = {
   es: `<h2>Legal, privacidad y fuentes</h2>
   <div class="box legal"><h3>Aviso</h3><p>Copa a Copa es una web hecha por un fan, gratuita y sin ánimo de lucro. <b>No está afiliada, respaldada, patrocinada ni aprobada por Supercell</b>, y Supercell no es responsable de ella. Brawl Stars, sus nombres, personajes, imágenes y demás material son propiedad de Supercell y se usan según su <a href="https://www.supercell.com/fan-content-policy" target="_blank" rel="noopener">Política de contenido de fans</a>, sin modificarlos.</p></div>
-  <div class="box legal"><h3>De dónde salen los datos</h3><ul>
-    <li><b>API oficial de Brawl Stars</b> (Supercell): perfiles, brawlers, partidas, clubes, rankings y rotación de eventos. Son datos públicos del juego.</li>
-    <li><b>Proxy de RoyaleAPI</b>: intermediario con IP fija para poder usar la API oficial.</li>
-    <li><b>BrawlAPI y CDN de Brawlify</b>: descripciones de brawlers, gadgets y habilidades, información de mapas y modos, e imágenes del juego.</li>
-    <li><b>Imágenes del juego</b> (brawlers, iconos de estadísticas, trofeo, puntos de fuerza, ligas, modos…): © Supercell. Se usan sin modificar, según la Política de contenido de fans de Supercell, desde el CDN de Brawlify y la Brawl Stars Wiki, con una copia propia para que la web no dependa de ellos.</li>
-    <li><b>Estadísticas propias</b>: la tier list, el meta, los counters y los porcentajes se calculan con las partidas que recoge la web (mejores jugadores del ranking, miembros de clubes seguidos, jugadores de la web y el rastreo de partidas de la comunidad). Se descartan los bots. No son cifras oficiales.</li>
-    <li><b>Brawl Stars Wiki</b> (Fandom, en inglés y en español): estadísticas de los brawlers y nombres y textos oficiales en español. Su contenido tiene licencia CC BY-SA.</li>
-    <li><b>decapi.me</b>: comprueba si un canal de Twitch está en directo.</li>
-    <li>Las tipografías (Lilita One y Nunito, licencia SIL OFL) van alojadas en la propia web: no se pide nada a Google Fonts.</li>
-    <li>El <b>último parche</b> se lee automáticamente de la Brawl Stars Wiki (en español si ya lo ha publicado; si no, el texto oficial en inglés). La clasificación en mejora, debilitación o cambio y el efecto medido son cálculos propios.</li></ul></div>
+  <div class="box legal"><h3>Servicios de terceros</h3><p class="muted small">Copa a Copa funciona gracias a estos servicios. Si alguno falla o cambia, la parte que depende de él puede dejar de verse o ir con retraso.</p><ul>
+    <li><b><a href="https://developer.brawlstars.com" target="_blank" rel="noopener">API oficial de Brawl Stars</a></b> (Supercell): perfiles, brawlers, partidas, clubes, rankings de copas y rotación de eventos. Datos públicos del juego.</li>
+    <li><b><a href="https://docs.royaleapi.com/proxy.html" target="_blank" rel="noopener">Proxy de RoyaleAPI</a></b>: intermediario con IP fija que permite usar la API oficial.</li>
+    <li><b><a href="https://brawlify.com" target="_blank" rel="noopener">Brawlify</a></b> (BrawlAPI y su CDN): descripciones de brawlers, gadgets y habilidades, mapas, modos e imágenes del juego. Gran parte de las imágenes tiene copia propia; algunas se cargan directamente desde su servidor.</li>
+    <li><b><a href="https://brawlstars.fandom.com/wiki/Brawl_Stars_Wiki" target="_blank" rel="noopener">Brawl Stars Wiki</a></b> y <a href="https://brawlstars.fandom.com/es/wiki/Brawl_Stars_Wiki" target="_blank" rel="noopener">su versión en español</a> (Fandom): estadísticas de brawlers, nombres y textos oficiales en español, aspectos, notas de parche e iconos. Su texto tiene licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA</a>; lo que se reutiliza se atribuye a la wiki y a sus autores.</li>
+    <li><b><a href="https://dev.twitch.tv" target="_blank" rel="noopener">Twitch</a></b> y <b><a href="https://developers.google.com/youtube" target="_blank" rel="noopener">YouTube</a></b>: directos de Brawl Stars que están emitiendo ahora (título, canal, espectadores y miniatura), leídos con sus APIs oficiales. <b><a href="https://decapi.me" target="_blank" rel="noopener">decapi.me</a></b> comprueba si los canales que añades tú están en directo.</li>
+    <li><b><a href="https://corestats.pro" target="_blank" rel="noopener">Corestats</a></b> y <b><a href="https://brawlytix.com" target="_blank" rel="noopener">Brawlytix</a></b>: listas públicas de jugadores competitivos que se usaron para identificar los tags de los pros conocidos y sus equipos, y como punto de partida del Top elo. No se les envía nada tuyo.</li>
+    <li><b><a href="https://pages.github.com" target="_blank" rel="noopener">GitHub</a></b>: aloja la web y el código, y ejecuta la actualización automática de datos cada 20 minutos.</li>
+    <li><b><a href="https://workers.cloudflare.com" target="_blank" rel="noopener">Cloudflare Workers</a></b>: el pequeño servidor de la app que pide los datos a las APIs (las claves nunca llegan a tu navegador).</li>
+    <li>Tipografías Lilita One y Nunito (licencia SIL OFL), alojadas en la propia web: no se pide nada a Google Fonts.</li></ul></div>
+  <div class="box legal"><h3>Cálculos propios</h3><ul>
+    <li><b>Tier list, meta, counters y porcentajes:</b> se calculan con las partidas que recoge la web (mejores jugadores del ranking, pros, miembros de clubes seguidos, jugadores de la web y el rastreo de partidas de la comunidad). Se descartan los bots.</li>
+    <li><b>Top elo:</b> la API oficial no publica el ranking de la clasificatoria, así que se construye revisando cada pocas horas a cientos de jugadores de nivel alto. Es orientativo y puede no incluir a todos.</li>
+    <li><b>Último parche:</b> el texto viene de la wiki (en español si ya está; si no, el original en inglés). La clasificación en mejora, debilitación o cambio y el efecto medido son propios.</li>
+    <li>Nada de esto son cifras oficiales de Supercell.</li></ul></div>
   <div class="box legal"><h3>Privacidad</h3><ul>
-    <li>No hay registro, cuentas, cookies de seguimiento, publicidad ni analítica.</li>
-    <li>Tus metas, tareas, favoritos, coleccionables, idioma y ajustes se guardan <b>solo en tu dispositivo</b> (almacenamiento local del navegador). Puedes borrarlos limpiando los datos del sitio.</li>
-    <li>Al buscar un tag, la web pide sus datos públicos a la API a través del servidor de la app (Cloudflare), que guarda la respuesta 1 minuto en memoria para ahorrar peticiones. No guarda quién la pidió.</li>
-    <li>Los tags configurados en el proyecto se descargan automáticamente y sus datos públicos se publican en esta web (perfil, partidas e historial de copas).</li>
-    <li><b>Guardar mi historial (opcional, desactivado por defecto):</b> si lo activas, el servidor de la app guarda tu tag en una lista y la actualización automática guarda tus partidas públicas y tus copas cada 20 minutos, publicadas en esta web como las de los tags del proyecto. Puedes desactivarlo cuando quieras en Ajustes y se borra todo en la siguiente actualización; si pasas 30 días sin entrar, se borra solo.</li>
-    <li><b>Rastreo de partidas:</b> para las estadísticas de la comunidad, la web consulta historiales públicos de jugadores que aparecen en otras partidas. De esas partidas solo se guardan <b>totales anónimos</b> (qué brawlers se jugaron, en qué modo y mapa, y si ganaron). Los tags solo se guardan en una lista interna de pendientes (en el almacén de datos del proyecto en GitHub) para no repetir consultas; la web no muestra perfiles ni nombres de esos jugadores. Las partidas se borran a los 8 días.</li>
-    <li>Las partidas que se guardan de los jugadores seguidos incluyen los brawlers, copas y nivel de sus compañeros y rivales, sin sus tags ni nombres.</li>
-    <li>Si eres jugador y quieres que tu tag no se rastree, escríbelo en el repositorio de GitHub del proyecto y se excluirá.</li>
-    <li>GitHub (alojamiento), Cloudflare (servidor) y Brawlify (imágenes) pueden registrar datos técnicos como tu IP según sus propias políticas de privacidad.</li></ul></div>
+    <li>No hay registro, cuentas, cookies, publicidad ni analítica.</li>
+    <li>Tu tag, metas, favoritos, coleccionables, canales añadidos, idioma y ajustes se guardan <b>solo en tu dispositivo</b> (almacenamiento local del navegador). Los borras limpiando los datos del sitio.</li>
+    <li>Al ver un tag, la web pide sus datos públicos a través del servidor de la app (Cloudflare), que guarda la respuesta 1 minuto para ahorrar peticiones. No guarda quién la pidió.</li>
+    <li><b>Guarda tu historial (opcional, desactivado por defecto):</b> si lo activas, el servidor guarda tu tag en una lista y la actualización automática guarda tus partidas públicas y tus copas, publicadas en esta web. Lo desactivas cuando quieras en Ajustes y se borra todo en la siguiente actualización; si pasas 30 días sin entrar, se borra solo.</li>
+    <li><b>Pros y rankings:</b> los datos de jugadores de los rankings y de los pros conocidos son públicos en el juego. Se guardan sus partidas de los últimos 14 días para mostrar lo que juegan.</li>
+    <li><b>Rastreo de partidas:</b> para las estadísticas de la comunidad se consultan historiales públicos de jugadores que aparecen en otras partidas. Solo se guardan <b>totales anónimos</b> (brawlers, modo, mapa y resultado). Sus tags solo quedan en una lista interna para no repetir consultas y no se muestran. Esas partidas se borran a los 8 días.</li>
+    <li>Las partidas guardadas incluyen los brawlers, copas y nivel de compañeros y rivales, sin sus tags ni nombres (salvo que sean pros o jugadores de los rankings).</li>
+    <li>Al abrir la web, tu navegador se conecta a GitHub (la propia web), a Cloudflare (servidor de la app), a Brawlify (algunas imágenes) y, en <b>Pros → Directos</b>, a Twitch y YouTube (miniaturas) y a decapi.me. Cada uno puede registrar datos técnicos como tu IP según su política de privacidad.</li>
+    <li>Si eres jugador y quieres que tu tag no se rastree o no aparezca como pro conocido, pídelo en el repositorio de GitHub y se excluirá.</li></ul></div>
   <div class="box legal"><h3>Condiciones de uso</h3><ul>
-    <li>La web se ofrece tal cual, gratis y sin garantías: los datos pueden tener retrasos o errores y las estimaciones (partidas que faltan, sugerencias, tier list) son orientativas.</li>
-    <li>No se cobra nada ni se venden ventajas. Úsala para consultar y mejorar tu juego, no para acosar o suplantar a otros jugadores.</li>
-    <li>El código es abierto en GitHub. Si eres titular de algún contenido y quieres que se retire, abre un aviso en el repositorio.</li></ul>
-    <p class="muted small">Contacto: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Última actualización: 11 de diciembre de 2026.</p></div>`,
+    <li>La web se ofrece tal cual, gratis y sin garantías: los datos pueden tener retrasos o errores, y las estimaciones (partidas que faltan, sugerencias, tier list, Top elo) son orientativas.</li>
+    <li>No se cobra nada, no hay publicidad y no se venden ventajas.</li>
+    <li>Úsala para consultar y mejorar tu juego, no para acosar, señalar o suplantar a otros jugadores.</li>
+    <li>El código es abierto en GitHub. Si eres titular de algún contenido y quieres que se retire, abre un aviso en el repositorio y se retirará.</li></ul>
+    <p class="muted small">Contacto: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Última actualización: 13 de diciembre de 2026.</p></div>`,
   en: `<h2>Legal, privacy and sources</h2>
   <div class="box legal"><h3>Notice</h3><p>Cup by Cup is a free, non-commercial fan-made site. <b>It is not affiliated with, endorsed, sponsored or approved by Supercell</b>, and Supercell is not responsible for it. Brawl Stars and its names, characters, images and other material belong to Supercell and are used, unmodified, under its <a href="https://www.supercell.com/fan-content-policy" target="_blank" rel="noopener">Fan Content Policy</a>.</p></div>
-  <div class="box legal"><h3>Where the data comes from</h3><ul>
-    <li><b>Official Brawl Stars API</b> (Supercell): profiles, brawlers, battles, clubs, rankings and event rotation. Public game data.</li>
-    <li><b>RoyaleAPI proxy</b>: fixed-IP relay needed to use the official API.</li>
-    <li><b>BrawlAPI and the Brawlify CDN</b>: brawler, gadget and Star Power descriptions, map and mode info, and game images.</li>
-    <li><b>Game images</b> (brawlers, stat icons, trophy, power points, leagues, modes…): © Supercell. Used unmodified under Supercell's Fan Content Policy, from the Brawlify CDN and the Brawl Stars Wiki, with our own copy so the site doesn't depend on them.</li>
-    <li><b>Our own stats</b>: tier list, meta, counters and percentages are calculated from the battles this site collects (top-ranked players, members of followed clubs, the site's players and the community match crawl). Bots are excluded. They are not official figures.</li>
-    <li><b>Brawl Stars Wiki</b> (Fandom, English and Spanish): brawler stats and official Spanish names and texts. Its content is licensed CC BY-SA.</li>
-    <li><b>decapi.me</b>: checks whether a Twitch channel is live.</li>
-    <li>The fonts (Lilita One and Nunito, SIL OFL licence) are hosted on this site: nothing is requested from Google Fonts.</li>
-    <li>The <b>latest patch</b> is read automatically from the Brawl Stars Wiki. The buff/nerf/change labels and the measured effect are our own calculations.</li></ul></div>
+  <div class="box legal"><h3>Third-party services</h3><p class="muted small">Cup by Cup relies on these services. If one fails or changes, the part that depends on it may disappear or lag behind.</p><ul>
+    <li><b><a href="https://developer.brawlstars.com" target="_blank" rel="noopener">Official Brawl Stars API</a></b> (Supercell): profiles, brawlers, battles, clubs, trophy rankings and event rotation. Public game data.</li>
+    <li><b><a href="https://docs.royaleapi.com/proxy.html" target="_blank" rel="noopener">RoyaleAPI proxy</a></b>: fixed-IP relay that makes the official API usable.</li>
+    <li><b><a href="https://brawlify.com" target="_blank" rel="noopener">Brawlify</a></b> (BrawlAPI and its CDN): brawler, gadget and Star Power descriptions, maps, modes and game images. Most images are mirrored here; some load straight from their server.</li>
+    <li><b><a href="https://brawlstars.fandom.com/wiki/Brawl_Stars_Wiki" target="_blank" rel="noopener">Brawl Stars Wiki</a></b> and <a href="https://brawlstars.fandom.com/es/wiki/Brawl_Stars_Wiki" target="_blank" rel="noopener">its Spanish edition</a> (Fandom): brawler stats, official Spanish names and texts, skins, patch notes and icons. Its text is licensed <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA</a>; anything reused is credited to the wiki and its authors.</li>
+    <li><b><a href="https://dev.twitch.tv" target="_blank" rel="noopener">Twitch</a></b> and <b><a href="https://developers.google.com/youtube" target="_blank" rel="noopener">YouTube</a></b>: Brawl Stars streams live right now (title, channel, viewers and thumbnail), read through their official APIs. <b><a href="https://decapi.me" target="_blank" rel="noopener">decapi.me</a></b> checks whether channels you add are live.</li>
+    <li><b><a href="https://corestats.pro" target="_blank" rel="noopener">Corestats</a></b> and <b><a href="https://brawlytix.com" target="_blank" rel="noopener">Brawlytix</a></b>: public lists of competitive players used to identify known pros' tags and teams, and as a starting point for Top elo. Nothing of yours is sent to them.</li>
+    <li><b><a href="https://pages.github.com" target="_blank" rel="noopener">GitHub</a></b>: hosts the site and code, and runs the automatic data update every 20 minutes.</li>
+    <li><b><a href="https://workers.cloudflare.com" target="_blank" rel="noopener">Cloudflare Workers</a></b>: the app's small server that requests data from the APIs (keys never reach your browser).</li>
+    <li>Lilita One and Nunito fonts (SIL OFL licence), hosted on this site: nothing is requested from Google Fonts.</li></ul></div>
+  <div class="box legal"><h3>Our own calculations</h3><ul>
+    <li><b>Tier list, meta, counters and percentages:</b> calculated from the battles this site collects (top-ranked players, pros, members of followed clubs, the site's players and the community match crawl). Bots are excluded.</li>
+    <li><b>Top elo:</b> the official API doesn't publish the Ranked leaderboard, so it's built by checking hundreds of high-level players every few hours. It's approximate and may not include everyone.</li>
+    <li><b>Latest patch:</b> the text comes from the wiki. The buff/nerf/change labels and the measured effect are our own.</li>
+    <li>None of these are official Supercell figures.</li></ul></div>
   <div class="box legal"><h3>Privacy</h3><ul>
-    <li>No sign-up, accounts, tracking cookies, ads or analytics.</li>
-    <li>Your goals, tasks, favourites, collectibles, language and settings are stored <b>only on your device</b> (browser local storage). Clearing the site's data removes them.</li>
-    <li>When you look up a tag, the site requests its public data through the app's server (Cloudflare), which keeps the response in memory for 1 minute. It doesn't store who asked.</li>
-    <li>Tags configured in the project are downloaded automatically and their public data is published on this site (profile, battles and trophy history).</li>
-    <li><b>Save my history (optional, off by default):</b> if you turn it on, the app's server keeps your tag in a list and the automatic update saves your public battles and trophies every 20 minutes, published on this site like the project's tags. You can turn it off any time in Settings and everything is deleted at the next update; if you don't visit for 30 days, it's deleted automatically.</li>
-    <li><b>Match crawl:</b> for community stats, the site reads public battle logs of players who appear in other matches. Only <b>anonymous totals</b> are kept (which brawlers were played, in which mode and map, and whether they won). Tags are only kept in an internal queue (in the project's data store on GitHub) to avoid repeat requests; the site shows no profiles or names of those players. Matches are deleted after 8 days.</li>
-    <li>Saved battles of followed players include their teammates' and opponents' brawlers, trophies and power level, without their tags or names.</li>
-    <li>If you're a player and don't want your tag crawled, say so in the project's GitHub repository and it will be excluded.</li>
-    <li>GitHub (hosting), Cloudflare (server) and Brawlify (images) may log technical data such as your IP under their own privacy policies.</li></ul></div>
+    <li>No sign-up, accounts, cookies, ads or analytics.</li>
+    <li>Your tag, goals, favourites, collectibles, added channels, language and settings are stored <b>only on your device</b> (browser local storage). Clearing the site's data removes them.</li>
+    <li>When you view a tag, the site requests its public data through the app's server (Cloudflare), which keeps the response for 1 minute. It doesn't store who asked.</li>
+    <li><b>Save your history (optional, off by default):</b> if you turn it on, the server keeps your tag in a list and the automatic update saves your public battles and trophies, published on this site. Turn it off any time in Settings and everything is deleted at the next update; if you don't visit for 30 days, it's deleted automatically.</li>
+    <li><b>Pros and rankings:</b> data of ranked players and known pros is public in the game. Their battles from the last 14 days are kept to show what they play.</li>
+    <li><b>Match crawl:</b> for community stats, public battle logs of players who appear in other matches are read. Only <b>anonymous totals</b> are kept (brawlers, mode, map and result). Their tags stay only in an internal queue to avoid repeat requests and are never shown. Those matches are deleted after 8 days.</li>
+    <li>Saved battles include teammates' and opponents' brawlers, trophies and power level, without their tags or names (unless they are pros or ranked players).</li>
+    <li>When you open the site, your browser connects to GitHub (the site itself), Cloudflare (the app's server), Brawlify (some images) and, in <b>Pros → Live</b>, Twitch and YouTube (thumbnails) and decapi.me. Each may log technical data such as your IP under its own privacy policy.</li>
+    <li>If you're a player and don't want your tag crawled or listed as a known pro, ask in the GitHub repository and it will be excluded.</li></ul></div>
   <div class="box legal"><h3>Terms of use</h3><ul>
-    <li>The site is provided as is, for free and without warranty: data can be delayed or wrong, and estimates (games left, suggestions, tier list) are guidance only.</li>
-    <li>Nothing is charged and no advantages are sold. Use it to check and improve your play, not to harass or impersonate other players.</li>
-    <li>The code is open on GitHub. If you own any content and want it removed, open an issue in the repository.</li></ul>
-    <p class="muted small">Contact: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Last updated: 11 December 2026.</p></div>`
+    <li>The site is provided as is, for free and without warranty: data can be delayed or wrong, and estimates (games left, suggestions, tier list, Top elo) are guidance only.</li>
+    <li>Nothing is charged, there are no ads and no advantages are sold.</li>
+    <li>Use it to check and improve your play, not to harass, call out or impersonate other players.</li>
+    <li>The code is open on GitHub. If you own any content and want it removed, open an issue in the repository and it will be taken down.</li></ul>
+    <p class="muted small">Contact: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Last updated: 13 December 2026.</p></div>`
 };
 const vLegal = () => LEGAL[L()] || LEGAL.es;
 
