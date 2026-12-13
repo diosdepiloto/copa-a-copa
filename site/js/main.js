@@ -69,6 +69,7 @@ document.addEventListener("click", e => {
   if (d.scope) { settings.rkScope = d.scope; saveSettings(); render(); return; }
   if (d.vsswap != null) { [settings.vsA, settings.vsB] = [settings.vsB, settings.vsA]; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; return; }
   if (d.vsty) { settings.vsTy = d.vsty; saveSettings(); render(); return; }
+  if (d.stkmore) { window.stkMore = !window.stkMore; render(); return; }
   if (d.livelang) { settings.liveLang = d.livelang; window.liveN = 4; saveSettings(); render(); return; }
   if (d.livepf) { settings.livePf = d.livepf; window.liveN = 4; saveSettings(); render(); return; }
   if (d.liven) { window.liveN = +d.liven; render(); return; }

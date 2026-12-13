@@ -54,8 +54,8 @@ function vPerfil() {
   const pr = { 0: 0, 1: 0, 2: 0, 3: 0 };
   for (const b of list) pr[Math.min(3, prest(b.trophies))]++;
   const top = [...list].sort((a, b) => b.trophies - a.trophies).slice(0, 5);
-  const streakNow = list.filter(b => (b.streak || 0) > 0).sort((a, b) => b.streak - a.streak).slice(0, 5);
-  const streakMax = list.filter(b => b.maxStreak).sort((a, b) => b.maxStreak - a.maxStreak).slice(0, 5);
+  const streakNow = list.filter(b => (b.streak || 0) > 0).sort((a, b) => b.streak - a.streak).slice(0, 10);
+  const streakMax = list.filter(b => b.maxStreak).sort((a, b) => b.maxStreak - a.maxStreak).slice(0, 10);
   const pw = Array.from({ length: 11 }, (_, i) => list.filter(b => b.power === i + 1).length), pwMax = Math.max(1, ...pw);
   const wins = (P.soloWins || 0) + (P.duoWins || 0) + (P.wins3v3 || 0);
   const pctW = v => wins ? Math.round(v / wins * 100) : 0;
@@ -95,10 +95,9 @@ function vPerfil() {
     </div>
     </div>
     <div class="stack">
+    <div class="pair">
     <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
-    <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
-</div><div><h3>${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div></div></div>
-  <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">${recordChips()}
+  <div class="box"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
     <span class="pchip">${t("level")} <b>${fmt(P.expLevel)}</b>${P.expPoints != null ? ` <small class="muted">${fmt(P.expPoints)} XP</small>` : ""}</span>
     ${P.fameTier ? `<span class="pchip">${t("fame")} <b>${esc(pretty(P.fameTier))}</b>${P.fame ? ` · ${fmt(P.fame)}` : ""}</span>` : ""}
     <span class="pchip">${t("brawlersMax")} <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
@@ -107,6 +106,9 @@ function vPerfil() {
     ${P.champ ? `<span class="pchip">✓ ${t("champ")}</span>` : ""}
     ${P.nameColor ? `<span class="pchip">${t("nameColor")} <span class="swatch" style="background:${esc("#" + String(P.nameColor).slice(-6))}"></span></span>` : ""}
   </div></div>
+    </div>
+    <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
+</div><div><h3>${t("streaksMax")}</h3>${streakMax.length ? streakMax.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div></div>${Math.max(streakNow.length, streakMax.length) > 5 ? `<div class="morebar"><button data-stkmore="1">${window.stkMore ? t("seeLess") : (L() === "es" ? "Ver más" : "Show more")}</button></div>` : ""}</div>
     </div>
   </div>
 
