@@ -66,24 +66,33 @@ function streamsBox() {
   if (!tw) list.forEach(s => { if (!LIVE[s.ch] || Date.now() - LIVE[s.ch].at > 180e3) checkLive(s.ch); });
   const isLive = ch => tw ? tw.some(x => x.ch === ch) : LIVE[ch]?.live;
   const off = list.filter(s => !isLive(s.ch));
-  const lang = settings.liveLang || (es ? "es" : "all"), pf = settings.livePf || "all", n = window.liveN || 6;
+  const lang = settings.liveLang || (es ? "es" : "all"), pf = settings.livePf || "all", n = window.liveN || 4;
+  // Pros reconocidos: canal enlazado a mano, o nombre del canal igual al nombre del jugador (sin el prefijo del equipo)
+  got("rkE", "data/rankings/elo.json", null);
+  const nk = x => String(x || "").split("|").pop().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+  const known = new Map();
+  for (const p of [...(D.rkE?.top || []), ...(D.proSum?.pros || []), ...(D.rkG || [])]) { const k = nk(p.name); if (k.length >= 4 && !known.has(k)) known.set(k, { tag: p.tag, name: p.name, rk: p.rn ? { name: p.rn, rank: p.rk, elo: p.elo } : p.rk || null }); }
+  const proOf = x => { const m = mine.get(x.ch); if (m?.tag) return { tag: m.tag, name: m.name }; return known.get(nk(x.ch)) || known.get(nk(x.name)) || null; };
   const official = x => /^brawl\s*stars/i.test(x.name || "") || /^brawlstars/i.test(x.ch || "");
   let all = [...(tw || []), ...yt];
-  const pri = x => (mine.has(x.ch) ? 2e9 : 0) + (official(x) ? 1e9 : 0) + (x.v || 0);
-  const shown = all.filter(x => (pf === "all" || x.p === pf) && (lang === "all" || x.lang === lang || mine.has(x.ch) || official(x))).sort((a, b) => pri(b) - pri(a));
-  const since = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
-  const card = x => { const url = x.p === "tw" ? `https://www.twitch.tv/${encodeURIComponent(x.ch)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(x.id)}`, m = mine.get(x.ch);
-    return `<a class="lcard" href="${esc(url)}" target="_blank" rel="noopener"><span class="lth">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">${es ? "EN DIRECTO" : "LIVE"}</span><span class="lview">${fmt(x.v || 0)} ${es ? "viendo" : "watching"}</span></span>
-      <span class="lmeta"><b>${esc(x.name || x.ch)}</b><span class="lp ${x.p}">${x.p === "tw" ? "Twitch" : "YouTube"}</span>${official(x) ? `<span class="lp off">${es ? "Oficial" : "Official"}</span>` : ""}${m ? `<span class="lp fav">${m.tag ? "Pro" : (es ? "Tu lista" : "Your list")}</span>` : ""}</span>
-      <small>${esc(x.title || "")}</small><small class="muted">${x.lang ? esc(x.lang.toUpperCase()) + " · " : ""}${es ? "desde hace" : "for"} ${since(x.since)}</small></a>`; };
+  const pri = x => (proOf(x) ? 4e9 : 0) + (mine.has(x.ch) ? 2e9 : 0) + (official(x) ? 1e9 : 0) + (x.v || 0);
+  const shown = all.filter(x => (pf === "all" || x.p === pf) && (lang === "all" || x.lang === lang || mine.has(x.ch) || official(x) || proOf(x))).sort((a, b) => pri(b) - pri(a));
+  freshPros(shown.slice(0, n).map(proOf).filter(Boolean).map(p => p.tag));
+  const since = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return (es ? "desde hace " : "for ") + (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`); };
+  const card = x => { const url = x.p === "tw" ? `https://www.twitch.tv/${encodeURIComponent(x.ch)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(x.id)}`, m = mine.get(x.ch), pro = proOf(x);
+    const lv = pro && PRO_LIVE[pro.tag], rk = lv?.ranked || pro?.rk;
+    return `<div class="lcard${pro ? " pro" : ""}"><a class="lth" href="${esc(url)}" target="_blank" rel="noopener">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">${es ? "EN DIRECTO" : "LIVE"}</span><span class="lview">${fmt(x.v || 0)} ${es ? "viendo" : "watching"}</span></a>
+      <span class="lmeta"><a class="blink" href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(x.name || x.ch)}</b></a><span class="lp ${x.p}">${x.p === "tw" ? "Twitch" : "YouTube"}</span>${official(x) ? `<span class="lp off">${es ? "Oficial" : "Official"}</span>` : ""}${m && !pro ? `<span class="lp fav">${es ? "Tu lista" : "Your list"}</span>` : ""}</span>
+      ${pro ? `<small class="lpro"><a class="blink" href="#pro-${esc(String(pro.tag).replace("#", ""))}"><b>Pro</b></a>${rk?.name ? `<span class="prk">${leagueImg(rk, 18)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${lv?.last ? proLastHtml(lv.last) : ""}</small>` : ""}
+      <small class="ltit" title="${esc(x.title || "")}">${esc(x.title || "")}</small><small class="muted">${x.lang ? esc(x.lang.toUpperCase()) + " · " : ""}${since(x.since)}</small></div>`; };
   const chipSet = (key, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
   const row = s => { const l = LIVE[s.ch], on = isLive(s.ch); return `<li class="${on ? "live" : ""}"><a href="https://www.twitch.tv/${esc(s.ch)}" target="_blank" rel="noopener"><span class="dot ${on ? "on" : ""}"></span><b>${esc(s.name || s.ch)}</b>${s.lang ? ` <span class="tag">${esc(s.lang.toUpperCase())}</span>` : ""}</a>
     <small class="muted">${on ? t("liveNow") : !tw && l?.busy ? t("checking") : t("offline")}</small>
     ${(settings.streams || []).some(x => x.ch === s.ch) ? `<button class="mini" data-sdel="${esc(s.ch)}" aria-label="${t("remove")}">✕</button>` : ""}</li>`; };
   const body = !API() ? "" : !LIVEALL ? `<p class="muted small">${t("checking")}</p>` : LIVEALL.err ? `<p class="muted small">${es ? "No se han podido cargar los directos ahora mismo." : "Couldn't load live streams right now."}</p>`
     : `<div class="row lfil">${chipSet("livelang", lang, [["es", es ? "Español" : "Spanish"], ["all", es ? "Todos los idiomas" : "All languages"]])}${chipSet("livepf", pf, [["all", es ? "Todo" : "All"], ["tw", "Twitch"], ["yt", "YouTube"]])}</div>
-      ${shown.length ? `<div class="lgrid">${shown.slice(0, n).map(card).join("")}</div><div class="morebar">${shown.length > n ? `<button data-liven="${n + 6}">${t("seeMore", { n: Math.min(6, shown.length - n) })}</button>` : ""}${n > 6 ? `<button data-liven="6">${t("seeLess")}</button>` : ""}</div>` : `<p class="muted">${es ? "Ahora mismo no hay directos con este filtro." : "No live streams with this filter right now."}</p>`}
-      <p class="muted small">${es ? `Directos de Brawl Stars en Twitch y YouTube, ordenados por espectadores (tus canales y los oficiales, primero). Se actualiza solo cada 2 minutos${yt.length || LIVEALL.has?.youtube ? "; YouTube, cada 20" : ""}.` : "Brawl Stars streams on Twitch and YouTube, sorted by viewers (your channels and official ones first). Refreshes every 2 minutes; YouTube every 20."}</p>`;
+      ${shown.length ? `<div class="lgrid">${shown.slice(0, n).map(card).join("")}</div><div class="morebar">${shown.length > n ? `<button data-liven="${n + 4}">${t("seeMore", { n: Math.min(4, shown.length - n) })}</button>` : ""}${n > 4 ? `<button data-liven="4">${t("seeLess")}</button>` : ""}</div>` : `<p class="muted">${es ? "Ahora mismo no hay directos con este filtro." : "No live streams with this filter right now."}</p>`}
+      <p class="muted small">${es ? `Directos de Brawl Stars en Twitch y YouTube: primero los pros reconocidos (con su liga y elo), después tus canales y los oficiales, y el resto por espectadores. Se actualiza solo cada 2 minutos${yt.length || LIVEALL.has?.youtube ? "; YouTube, cada 20" : ""}.` : "Brawl Stars streams on Twitch and YouTube, sorted by viewers (your channels and official ones first). Refreshes every 2 minutes; YouTube every 20."}</p>`;
   return `<div class="box" style="margin-bottom:20px"><div class="row"><h3 style="margin:0" class="ihead">${ui("live", 22)} ${t("streamsTitle")}${all.length ? ` <span class="tag">${all.length}</span>` : ""}</h3><button class="chip" id="strMng" aria-expanded="${!!window.strOpen}">${window.strOpen ? (es ? "Cerrar" : "Close") : (es ? "Mis canales" : "My channels")}</button></div>
     ${body}
     ${window.strOpen ? `<ul class="strl">${list.filter(s => isLive(s.ch)).concat(off).map(row).join("")}</ul>
