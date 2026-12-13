@@ -836,3 +836,4 @@ td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:
 .vlist .pchip{justify-content:flex-start;gap:10px}.vlist .pchip .lbl{flex:1;min-width:0}.vlist .pchip img{flex:none}
 .swatch.big{width:20px;height:20px;border-radius:6px;display:inline-block;flex:none;border:2px solid #fff3}
 .ptiles{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:16px}
+@media(min-width:700px){.ptiles{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:699px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ptiles .st.hl{grid-column:1/-1}}
