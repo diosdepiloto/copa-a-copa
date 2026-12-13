@@ -50,6 +50,8 @@ async function checkLive(ch) {
 }
 const streamOf = tag => streamList().find(s => s.tag && s.tag === tag);
 // Directos de Brawl Stars (Twitch + YouTube) vía el servidor; se refresca cada 2 min mientras se mira Pros
+// icono propio de espectadores: ojo amarillo con pupila rosa, en la línea de la app
+const VIEW_ICO = `<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 5C6.5 5 2.6 9.6 1.5 12c1.1 2.4 5 7 10.5 7s9.4-4.6 10.5-7C21.4 9.6 17.5 5 12 5z" fill="#ffc21a" stroke="#141b3a" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="#ff3d7f" stroke="#141b3a" stroke-width="1.4"/><circle cx="13.4" cy="10.6" r="1.3" fill="#fff"/></svg>`;
 let LIVEALL = null, liveAllBusy = false;
 async function loadLiveAll() {
   if (!API() || liveAllBusy || (LIVEALL && Date.now() - LIVEALL.at < 120e3)) return;
@@ -81,7 +83,7 @@ function streamsBox() {
   const since = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return (es ? "desde hace " : "for ") + (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`); };
   const card = x => { const url = x.p === "tw" ? `https://www.twitch.tv/${encodeURIComponent(x.ch)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(x.id)}`, m = mine.get(x.ch), pro = proOf(x);
     const lv = pro && PRO_LIVE[pro.tag], rk = lv?.ranked || pro?.rk;
-    return `<div class="lcard${pro ? " pro" : ""}"><a class="lth" href="${esc(url)}" target="_blank" rel="noopener">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">${es ? "EN DIRECTO" : "LIVE"}</span><span class="lview">${fmt(x.v || 0)} ${es ? "viendo" : "watching"}</span></a>
+    return `<div class="lcard${pro ? " pro" : ""}"><a class="lth" href="${esc(url)}" target="_blank" rel="noopener">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">LIVE</span><span class="lview" title="${es ? "espectadores" : "viewers"}">${VIEW_ICO}${fmt(x.v || 0)}</span></a>
       <span class="lmeta"><a class="blink" href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(x.name || x.ch)}</b></a><span class="lp ${x.p}">${x.p === "tw" ? "Twitch" : "YouTube"}</span>${official(x) ? `<span class="lp off">${es ? "Oficial" : "Official"}</span>` : ""}${m && !pro ? `<span class="lp fav">${es ? "Tu lista" : "Your list"}</span>` : ""}</span>
       ${pro ? `<small class="lpro"><a class="blink" href="#pro-${esc(String(pro.tag).replace("#", ""))}"><b>Pro</b></a>${rk?.name ? `<span class="prk">${leagueImg(rk, 18)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${lv?.last ? proLastHtml(lv.last) : ""}</small>` : ""}
       <small class="ltit" title="${esc(x.title || "")}">${esc(x.title || "")}</small><small class="muted">${x.lang ? esc(x.lang.toUpperCase()) + " · " : ""}${since(x.since)}</small></div>`; };

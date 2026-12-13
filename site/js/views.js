@@ -853,8 +853,9 @@ function retosBox(wins, tc, evs, tb, hot = []) {
   list.push({ i: ui("luck", 26), t: es ? "Jugador estrella" : "Star player", v: star ? 1 : 0, g: 1 });
   // Meta: un brawler que cruza hoy su siguiente hito (o el más cercano si aún no)
   const MS = [500, 750, 1000, 1250, 1500, 2000, 2500, 3000];
-  const yk = localKey(new Date(Date.now() - 864e5)), yb = hist?.days?.[yk]?.b || {};
-  const crossed = brawlers().find(b => { const was = yb[b.id]; return was != null && MS.some(m => was < m && b.trophies >= m); });
+  // copas al empezar el día = copas actuales menos lo ganado hoy con ese brawler (solo cuenta lo jugado hoy)
+  const todayTc = new Map(); for (const b of tb) if (b.br?.name) todayTc.set(b.br.name, (todayTc.get(b.br.name) || 0) + (b.tc || 0));
+  const crossed = brawlers().find(b => { if (!todayTc.has(b.name)) return false; const was = b.trophies - todayTc.get(b.name); return MS.some(m => was < m && b.trophies >= m); });
   const near = crossed ? null : brawlers().map(b => { const m = MS.find(x => x > b.trophies); return m ? { b, m, left: m - b.trophies } : null; }).filter(Boolean).sort((a, b) => a.left - b.left)[0];
   list.push(crossed ? { i: brImg(crossed, 26), t: es ? `Hito con ${crossed.nice}` : `Milestone with ${crossed.nice}`, v: 1, g: 1, br: crossed } : near ? { i: brImg(near.b, 26), t: es ? `${near.b.nice} a ${fmt(near.m)}` : `${near.b.nice} to ${fmt(near.m)}`, v: 0, g: 1, br: near.b, h: es ? `Te faltan ${near.left} copas` : `${near.left} trophies to go` } : null);
   // Clasificatoria: solo si la has jugado en la última semana

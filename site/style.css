@@ -768,3 +768,5 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .lmeta{padding:2px 10px 0}.lcard .ltit{-webkit-line-clamp:1}
 .lpro{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px}.lpro .prk{margin:0}.lpro .plast{width:100%}
 @media(max-width:900px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lview{display:inline-flex;align-items:center;gap:4px}.lview svg{flex:none}
+.lbadge{letter-spacing:.06em}
