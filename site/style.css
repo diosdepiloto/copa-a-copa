@@ -792,3 +792,4 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .plast .plink:hover span{text-decoration:underline;text-decoration-color:var(--p)}
 .pmates{overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:600px){.pmates{display:none}.tbl td .cell-i>span{min-width:0}}
+.tbl td .plast{width:0;min-width:100%}
