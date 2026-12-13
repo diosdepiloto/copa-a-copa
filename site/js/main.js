@@ -184,6 +184,25 @@ async function apiGet(path) {
   if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   return r.json();
 }
+// Pros: copas y liga al momento (vía el servidor, con caché de 1 min allí y 2 min aquí)
+const PRO_LIVE = {}, PRO_BUSY = new Set();
+let proLiveAt = 0, proLiveT = null;
+function freshPros(tags) {
+  if (!API() || document.hidden) return;
+  const want = tags.filter(tg => !PRO_BUSY.has(tg) && !(PRO_LIVE[tg] && Date.now() - PRO_LIVE[tg].at < 120e3));
+  if (!want.length) return;
+  want.forEach(tg => PRO_BUSY.add(tg));
+  (async () => {
+    let got = 0;
+    for (let i = 0; i < want.length; i += 4) await Promise.all(want.slice(i, i + 4).map(async tg => {
+      try { const p = await apiGet("players/" + normTag(tg)); PRO_LIVE[tg] = { at: Date.now(), trophies: p.trophies, ranked: p.rankedRankName ? { name: p.rankedRankName, rank: p.rankedRank ?? null, elo: p.rankedElo ?? null } : null }; got++; }
+      catch { PRO_LIVE[tg] = { at: Date.now(), err: 1 }; }
+      finally { PRO_BUSY.delete(tg); }
+    }));
+    if (got) { proLiveAt = Date.now(); if (location.hash.replace("#", "").split("-")[0] === "pros") render(); }
+  })();
+}
+const proLiveNote = () => proLiveAt ? (L() === "es" ? `Copas y liga en directo (${new Date(proLiveAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}).` : `Live trophies and league (${new Date(proLiveAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}).`) : "";
 const itemNames = a => (a || []).map(x => x?.name).filter(Boolean);
 function slimApiPlayer(p) {
   return { tag: p.tag, name: p.name, icon: p.icon?.id ?? null, trophies: p.trophies, highestTrophies: p.highestTrophies, expLevel: p.expLevel,

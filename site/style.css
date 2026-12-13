@@ -740,3 +740,5 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 html.zopen,html.zopen body{overflow:hidden}
 .plist.favl{display:flex;flex-wrap:wrap;gap:8px}.favl li{width:auto;max-width:100%;gap:14px;padding:8px 12px}.favl li>*{flex:0 1 auto!important;margin-left:0!important}
 .favl .pchips:empty{display:none}
+.prk{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px 1px 3px;border-radius:99px;background:var(--track);font-size:12px;color:var(--mute);vertical-align:middle;white-space:nowrap}
+.prk b{color:var(--ink,#fff);font-weight:800}.prk img{width:20px;height:20px}

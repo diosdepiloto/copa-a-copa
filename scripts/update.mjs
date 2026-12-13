@@ -760,12 +760,12 @@ async function updatePros(cfg) {
       SEEDS.push([tag, log.items]);
       const battles = mergeBattles(old.battles || [], log.items, tag, 7);
       let profile = old.profile || null;
-      if (!profile || !old.profAt || Date.now() - new Date(old.profAt) > 12 * 3600e3) {
-        try { const p = await api(`/players/${enc(tag)}`); profile = { clubTag: p.club?.tag || null, icon: p.icon?.id ?? null, exp: p.expLevel ?? null, ranked: p.rankedRankName || null, rankedRank: p.rankedRank ?? null, top: (p.brawlers || []).sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }; old.profAt = new Date().toISOString(); } catch (e) { console.error("✗ perfil pro", tag, e.message); }
+      if (!profile || !old.profAt || Date.now() - new Date(old.profAt) > 3600e3) {
+        try { const p = await api(`/players/${enc(tag)}`); profile = { clubTag: p.club?.tag || null, icon: p.icon?.id ?? null, exp: p.expLevel ?? null, ranked: p.rankedRankName || null, rankedRank: p.rankedRank ?? null, elo: p.rankedElo ?? null, top: (p.brawlers || []).sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }; old.profAt = new Date().toISOString(); } catch (e) { console.error("✗ perfil pro", tag, e.message); }
       }
       if (profile?.clubTag) info.clubTag = profile.clubTag;
       await writeJSON(f, { tag: "#" + tag, ...info, profile, profAt: old.profAt || null, battles });
-      pros.push({ tag: "#" + tag, ...info, battles });
+      pros.push({ tag: "#" + tag, ...info, profile, battles });
     } catch (e) { console.error("✗ pro", tag, e.message); }
   }
   // Lo que juegan los pros (últimos 7 días): elecciones y % de victorias por brawler, modo y mapa.
@@ -793,7 +793,7 @@ async function updatePros(cfg) {
   const A = agg(() => true), T = agg(b => b.type === "ranked"), R = agg(b => b.type === "soloRanked");
   await writeJSON(join(DATA, "pros", "summary.json"), {
     updatedAt: new Date().toISOString(),
-    pros: pros.map(p => ({ tag: p.tag, name: p.name, trophies: p.trophies, club: p.club, clubTag: p.clubTag || null, rank: p.rank, rankLocal: p.rankLocal ?? null, games: p.battles.length, ranked: p.battles.filter(b => b.type === "soloRanked").length, wr: p.battles.length ? Math.round(p.battles.filter(isWin).length / p.battles.length * 100) : null, fav: Object.entries(p.battles.reduce((a, b) => (b.br && (a[b.br.name] = (a[b.br.name] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1])[0]?.[0] || null })),
+    pros: pros.map(p => ({ tag: p.tag, name: p.name, trophies: p.trophies, club: p.club, clubTag: p.clubTag || null, rk: p.profile?.ranked ? { name: p.profile.ranked, rank: p.profile.rankedRank ?? null, elo: p.profile.elo ?? null } : null, last: p.battles.reduce((m, b) => b.t > m ? b.t : m, "") || null, rank: p.rank, rankLocal: p.rankLocal ?? null, games: p.battles.length, ranked: p.battles.filter(b => b.type === "soloRanked").length, wr: p.battles.length ? Math.round(p.battles.filter(isWin).length / p.battles.length * 100) : null, fav: Object.entries(p.battles.reduce((a, b) => (b.br && (a[b.br.name] = (a[b.br.name] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1])[0]?.[0] || null })),
     days: 7, ...A, split: { trophy: T, ranked: R }
   });
   const ph = await readJSON(join(DATA, "pros", "history.json"), { days: {} });
