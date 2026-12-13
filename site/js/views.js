@@ -97,7 +97,7 @@ function vPerfil() {
     <div class="stack">
     <div class="pair">
     <div class="box"><h3>${t("topBrawlers")}</h3><div class="toplist">${top.map((b, i) => row(brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`), `<span class="pv">${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}<b>${fmt(b.trophies)}</b></span>`)).join("")}</div></div>
-  <div class="box"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
+  <div class="box mdbox"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
     <span class="pchip">${ui("xp", 20)}<span class="lbl">${L() === "es" ? "Nivel" : "Level"}</span> <b>${fmt(P.expLevel)}</b></span>
     ${P.fameTier ? `<span class="pchip">${fameIco(P.fameTier, 20)}<span class="lbl">${t("fame")}</span> <b>${esc(fameName(P.fameTier))}</b></span>` : ""}
     <span class="pchip">${ui("bolt", 20)}<span class="lbl">${t("brawlersMax")}</span> <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
@@ -107,8 +107,8 @@ function vPerfil() {
     ${P.nameColor ? (() => { const hx = "#" + String(P.nameColor).slice(-6).toUpperCase(); return `<button class="pchip copyc" data-copy="${esc(hx)}" title="${esc(hx)} · ${L() === "es" ? "pulsa para copiar" : "click to copy"}"><span class="swatch big" style="background:${esc(hx)}"></span><span class="lbl">${t("nameColor")}</span><b class="muted">${esc(hx)}</b></button>`; })() : ""}
   </div></div>
     </div>
-    <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
-</div><div><h3>${t("streaksMax")}</h3>${streakMax.length ? streakMax.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div></div>${Math.max(streakNow.length, streakMax.length) > 5 ? `<div class="morebar"><button data-stkmore="1">${window.stkMore ? t("seeLess") : (L() === "es" ? "Ver más" : "Show more")}</button></div>` : ""}</div>
+    <div class="box stkbox"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
+</div><div><h3>${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div></div></div>
     </div>
   </div>
 

@@ -856,3 +856,7 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .tbl td .prk{padding-top:0;padding-bottom:0}
 .stats .st span{display:block}
 .hside .st{padding:10px 14px}.hside .st b{font-size:26px}
+/* v81 */
+.stkbox{display:flex;flex-direction:column}.stk2{flex:1}.stk2>div{display:flex;flex-direction:column}.stk2>div>.kv{flex:1}
+.mdbox{display:flex;flex-direction:column;padding:18px 20px}.mdbox .vlist{flex:1;display:flex;flex-direction:column}.mdbox .vlist .pchip{flex:1;padding:8px 0}
+.hcols{align-items:stretch}.hcols>.box{display:flex;flex-direction:column}.hcols .hfill{margin-top:auto;padding-top:12px}.hcols .morebar{margin-top:auto}
