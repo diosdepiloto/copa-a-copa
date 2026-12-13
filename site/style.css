@@ -742,3 +742,4 @@ html.zopen,html.zopen body{overflow:hidden}
 .favl .pchips:empty{display:none}
 .prk{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px 1px 3px;border-radius:99px;background:var(--track);font-size:12px;color:var(--mute);vertical-align:middle;white-space:nowrap}
 .prk b{color:var(--ink,#fff);font-weight:800}.prk img{width:20px;height:20px}
+.prk{margin:2px 6px 2px 0}
