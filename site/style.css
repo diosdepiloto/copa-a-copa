@@ -747,3 +747,5 @@ html.zopen,html.zopen body{overflow:hidden}
 .plast i{width:8px;height:8px;border-radius:50%;background:#5a6190;flex:none}
 .plast.on i{background:#2bd47d;box-shadow:0 0 0 3px #2bd47d33}.plast.on{color:#cfe9db}
 .plast img{width:18px;height:18px;vertical-align:middle}
+a.blink:has(b):hover,a.blink:has(b):hover span{text-decoration:none}
+a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);text-decoration-thickness:2px;text-underline-offset:3px}
