@@ -111,7 +111,7 @@ document.addEventListener("click", e => {
   if (b.id === "useMe") { history.replaceState(null, "", location.pathname + location.hash); settings.player = viewTag; settings.ownTag = !isTracked(viewTag); viewTag = null; settings.welcomed = true; saveSettings(); toast("✓ " + t("nowMine"), "ok"); loadPlayer(); return; }
   if (b.id === "followOn" || b.id === "followOff") {
     const on = b.id === "followOn"; b.disabled = true;
-    followReq(on ? "POST" : "DELETE").then(() => { settings.follow = on ? cur() : null; settings.followNo = false; saveSettings(); toast("✓ " + t(on ? "followDone" : "followRemoved"), "ok"); render(); }, () => { b.disabled = false; toast(t("followErr"), "bad"); });
+    followReq(on ? "POST" : "DELETE").then(() => { settings.follow = on ? cur() : null; settings.followNo = false; saveSettings(); toast("✓ " + t(on ? "followDone" : "followRemoved"), "ok"); render(); }, e => { b.disabled = false; toast(t(e?.status === 409 ? "followFull" : "followErr"), "bad"); });
     return;
   }
   if (b.id === "histMore") { window.histN = (window.histN || 6) + 20; render(); return; }
@@ -194,24 +194,35 @@ document.addEventListener("submit", e => {
 const TAG_RE = /^[0289PYLQGRJCUV]{3,14}$/;
 const normTag = x => String(x || "").trim().toUpperCase().replace(/^#/, "").replace(/O/g, "0").replace(/\s+/g, "");
 const API = () => String(meta?.api || "").replace(/\/+$/, "");
+// Freno: si el servidor rechaza peticiones (límite diario, caída…), se deja de llamar 10 min y la app sigue con los datos guardados
+const apiPaused = () => { try { return +sessionStorage.getItem("mc:apiPause") > Date.now(); } catch { return false; } };
+const apiPause = () => { try { sessionStorage.setItem("mc:apiPause", Date.now() + 10 * 60e3); } catch {} };
 async function apiGet(path) {
-  const r = await fetch(API() + "/" + path, { cache: "no-store" });
-  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+  if (apiPaused()) { const e = new Error("pausa"); e.status = 0; throw e; }
+  let r;
+  try { r = await fetch(API() + "/" + path, { cache: "no-store" }); } catch (e) { apiPause(); throw e; }
+  if (!r.ok) { if (r.status === 429 || r.status >= 500) apiPause(); const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   return r.json();
+}
+// Perfil + partidas en una sola petición (con respaldo a dos si el servidor es antiguo)
+async function apiFull(id) {
+  try { const j = await apiGet("players/" + id + "/full"); return [j.player, j.battlelog || { items: [] }]; }
+  catch (e) { if (e.status !== 404 || apiPaused()) throw e; }
+  return Promise.all([apiGet("players/" + id), apiGet("players/" + id + "/battlelog").catch(() => ({ items: [] }))]);
 }
 // Pros: copas y liga al momento (vía el servidor, con caché de 1 min allí y 2 min aquí)
 const PRO_LIVE = {}, PRO_BUSY = new Set();
 let proLiveAt = 0, proLiveT = null;
 function freshPros(tags) {
   if (!API() || document.hidden) return;
-  const want = tags.filter(tg => !PRO_BUSY.has(tg) && !(PRO_LIVE[tg] && Date.now() - PRO_LIVE[tg].at < 120e3));
+  const want = tags.filter(tg => !PRO_BUSY.has(tg) && !(PRO_LIVE[tg] && Date.now() - PRO_LIVE[tg].at < 300e3));
   if (!want.length) return;
   want.forEach(tg => PRO_BUSY.add(tg));
   (async () => {
     let got = 0;
     for (let i = 0; i < want.length; i += 4) await Promise.all(want.slice(i, i + 4).map(async tg => {
       try {
-        const [p, log] = await Promise.all([apiGet("players/" + normTag(tg)), apiGet("players/" + normTag(tg) + "/battlelog").catch(() => null)]);
+        const [p, log] = await apiFull(normTag(tg));
         PRO_LIVE[tg] = { at: Date.now(), trophies: p.trophies, ranked: p.rankedRankName ? { name: p.rankedRankName, rank: p.rankedRank ?? null, elo: p.rankedElo ?? null } : null, last: lastGame(log?.items?.[0], tg) }; got++;
       }
       catch { PRO_LIVE[tg] = { at: Date.now(), err: 1 }; }
@@ -277,7 +288,7 @@ window.FOLLOW_OK = false;
 const ownUntracked = () => !viewTag && settings.ownTag && cur() && !isTracked(cur());
 async function followReq(method) {
   const r = await fetch(API() + "/follow/" + cur().replace("#", ""), { method, cache: "no-store" });
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
   return r.json();
 }
 async function checkFeatures() {
@@ -287,7 +298,7 @@ async function checkFeatures() {
   render();
 }
 async function fetchLive(id) {
-  const [pl, log] = await Promise.all([apiGet("players/" + id), apiGet("players/" + id + "/battlelog").catch(() => ({ items: [] }))]);
+  const [pl, log] = await apiFull(id);
   return { P: slimApiPlayer(pl), battles: (log.items || []).map(b => slimApiBattle(b, id)) };
 }
 

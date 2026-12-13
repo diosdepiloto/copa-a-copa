@@ -107,7 +107,7 @@ function vPerfil() {
     </div>
     <div class="stack">
     <div class="pair">
-    <div class="box"><h3>${t("topBrawlers")}</h3><div class="toplist">${top.map((b, i) => row(brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`), `<span class="pv">${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}<b>${fmt(b.trophies)}</b></span>`)).join("")}</div></div>
+    <div class="box"><h3>${t("topBrawlers")}</h3><div class="toplist">${top.map((b, i) => row(brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. <span class="u">${esc(b.nice)}</span></span>`), `<span class="pv">${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}<b>${fmt(b.trophies)}</b></span>`)).join("")}</div></div>
   <div class="box mdbox"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
     <span class="pchip">${ui("xp", 20)}<span class="lbl">${L() === "es" ? "Nivel" : "Level"}</span> <b>${fmt(P.expLevel)}</b></span>
     ${P.fameTier ? `<span class="pchip">${fameIco(P.fameTier, 20)}<span class="lbl">${t("fame")}</span> <b>${esc(fameName(P.fameTier))}</b></span>` : ""}
@@ -184,7 +184,7 @@ function vBrawlers() {
   <div class="grid">${list.map(b => {
     const tg = target(b), p = prest(b.trophies), inQ = my.queue.includes(String(b.id)), d = deltaToday(b);
     return `<div class="b${inQ ? " on" : ""}">
-      <div class="r1"><h3 class="bn">${brLink(b, brImg(b, 44) + `<span class="bnm">${esc(b.nice)}${(() => { const r = brRar(b); return r ? `<small class="rar" style="--rc:${RAR_COL[r]}">${esc(rarName(r))}</small>` : ""; })()}</span>`)}</h3><span class="tags">${(b.streak || 0) >= 3 ? `<span class="tag hot" title="${t("streakNow")}">${ui("fire", 14)} ${b.streak}</span>` : ""}${p ? `<span class="tag p">P${p}</span>` : b.trophies >= 750 ? `<span class="tag">${t("skin")}</span>` : ""}</span></div>
+      <div class="r1"><h3 class="bn">${brLink(b, brImg(b, 44) + `<span class="bnm"><span class="u">${esc(b.nice)}</span>${(() => { const r = brRar(b); return r ? `<small class="rar" style="--rc:${RAR_COL[r]}">${esc(rarName(r))}</small>` : ""; })()}</span>`)}</h3><span class="tags">${(b.streak || 0) >= 3 ? `<span class="tag hot" title="${t("streakNow")}">${ui("fire", 14)} ${b.streak}</span>` : ""}${p ? `<span class="tag p">P${p}</span>` : b.trophies >= 750 ? `<span class="tag">${t("skin")}</span>` : ""}</span></div>
       <div class="bar"><i style="width:${pct(b)}%"></i></div>
       <div class="meta"><span><b>${fmt(b.trophies)}</b> → ${fmt(tg)}${goalOf(b) ? "" : " (" + msName(tg) + ")"}</span><span>${games(tg - b.trophies)} ${t("games")}</span></div>
       ${b.skin || b.maxStreak ? `<div class="meta"><span>${b.skin ? SKIN_ICO(15) + " " + esc(pretty(b.skin)) : ""}</span>${b.maxStreak ? `<span>${t("maxStreak")} ${b.maxStreak}</span>` : ""}</div>` : ""}
@@ -993,7 +993,7 @@ function vAjustes() {
     <label>${t("backup")}
       <textarea id="bk" rows="4" style="font:13px monospace;border-radius:12px;padding:10px;border:2px solid var(--line);background:var(--card)">${esc(JSON.stringify(my))}</textarea>
       <small>${t("backupHelp")}</small></label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="cpy">${t("copy")}</button><button id="imp">${t("import")}</button><button id="rstchk">${t("resetTasks")}</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" id="cpy">${t("copy")}</button><button id="imp">${t("import")}</button></div>
     <p class="muted small" id="amsg"></p>
     <p class="muted small">${t("install")}</p>
   </div>`;

@@ -897,3 +897,6 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .vsfoot{display:flex;justify-content:center}
 @media(max-width:600px){.vsrow{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px}.vsrow img{width:40px!important;height:40px!important}.vsrow select{font-size:13px;padding-left:8px;padding-right:22px}}
 .vsrow>a{display:block;line-height:0}@media(max-width:600px){.vsrow{gap:4px}.vsrow img{width:34px!important;height:34px!important}.vsrow .chip{padding:6px 8px}.vsrow select{padding-left:6px;padding-right:18px;background-position:right 4px center}}
+
+/* subrayado solo en el nombre cuando el enlace lo marca con .u */
+a.blink:has(.u):hover,a.blink:has(.u):hover span{text-decoration:none}a.blink:has(.u):hover span.u{text-decoration:underline;text-decoration-color:var(--p)}

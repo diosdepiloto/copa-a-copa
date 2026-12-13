@@ -10,9 +10,26 @@ const ALLOWED = ["https://youniversesvideo.github.io"]; // dominios que pueden u
 const UPSTREAM = "https://bsproxy.royaleapi.dev/v1";    // proxy con IP fija (45.79.218.79)
 const TTL = 60_000;                                     // 1 min de caché para no gastar peticiones
 const FOLLOW_DAYS = 30;                                 // se deja de seguir tras 30 días sin entrar
-const FOLLOW_MAX = 2000;                                // tope de jugadores seguidos
+const FOLLOW_MAX = 500;                                 // tope de jugadores seguidos (igual que followMax en config.json)
 const TAG = "[0289PYLQGRJCUV]{3,14}";
 const cache = new Map();
+let followCount = { n: 0, at: 0 };                     // recuento de seguidos, se refresca como mucho cada 30 min
+async function countFollow(env) {
+  if (Date.now() - followCount.at < 30 * 60e3) return followCount.n;
+  let n = 0, cursor;
+  do { const r = await env.FOLLOW.list({ prefix: "t:", cursor }); n += r.keys.length; cursor = r.list_complete ? null : r.cursor; } while (cursor && n < FOLLOW_MAX + 1000);
+  followCount = { n, at: Date.now() };
+  return n;
+}
+// Pide una ruta a la API oficial con 1 min de caché en memoria
+async function upstream(env, path) {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < TTL) return hit;
+  const r = await fetch(UPSTREAM + path, { headers: { Authorization: "Bearer " + env.BS_API_KEY, Accept: "application/json" } });
+  const out = { at: Date.now(), body: await r.text(), status: r.status };
+  if (r.ok || r.status === 404) { cache.set(path, out); if (cache.size > 500) cache.delete(cache.keys().next().value); }
+  return out;
+}
 
 async function sha256(s) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
@@ -109,23 +126,27 @@ export default {
       if (req.method === "POST") {
         // Solo se escribe una vez al día por jugador (el plan gratuito da 1.000 escrituras diarias)
         const today = new Date().toISOString().slice(0, 10), prev = await env.FOLLOW.get(key);
-        if (prev !== today) await env.FOLLOW.put(key, today, { expirationTtl: FOLLOW_DAYS * 86400 });
+        if (!prev && await countFollow(env).catch(() => 0) >= FOLLOW_MAX) return json({ ok: false, full: true }, 409, false);
+        if (prev !== today) {
+          try { await env.FOLLOW.put(key, today, { expirationTtl: FOLLOW_DAYS * 86400 }); if (!prev) followCount.n++; }
+          catch { return json({ ok: false, busy: true }, 503, false); }
+        }
         return json({ ok: true, following: true, days: FOLLOW_DAYS }, 200, false);
       }
       if (req.method === "GET") return json({ following: !!(await env.FOLLOW.get(key)) }, 200, false);
     }
 
-    // ── Datos de la API: players/TAG, players/TAG/battlelog, clubs/TAG
-    const m = path0.match(new RegExp(`^/(players|clubs)/(${TAG})(/battlelog)?/?$`, "i"));
+    // ── Datos de la API: players/TAG, players/TAG/battlelog, players/TAG/full (perfil + partidas en una sola petición), clubs/TAG
+    const m = path0.match(new RegExp(`^/(players|clubs)/(${TAG})(/battlelog|/full)?/?$`, "i"));
     if (!m || (m[1] === "clubs" && m[3])) return json({ error: "ruta no válida" }, 404);
     if (!env.BS_API_KEY) return json({ error: "falta el secreto BS_API_KEY" }, 500);
-    const path = `/${m[1].toLowerCase()}/%23${m[2].toUpperCase()}${m[3] ? "/battlelog" : ""}`;
-
-    const hit = cache.get(path);
-    if (hit && Date.now() - hit.at < TTL) return json(hit.body, hit.status);
-    const r = await fetch(UPSTREAM + path, { headers: { Authorization: "Bearer " + env.BS_API_KEY, Accept: "application/json" } });
-    const body = await r.text();
-    if (r.ok || r.status === 404) { cache.set(path, { at: Date.now(), body, status: r.status }); if (cache.size > 500) cache.delete(cache.keys().next().value); }
-    return json(body, r.status);
+    const base = `/${m[1].toLowerCase()}/%23${m[2].toUpperCase()}`;
+    if (m[3] === "/full") {
+      const [pl, log] = await Promise.all([upstream(env, base), upstream(env, base + "/battlelog")]);
+      if (pl.status !== 200) return json(pl.body, pl.status);
+      return json(`{"player":${pl.body},"battlelog":${log.status === 200 ? log.body : '{"items":[]}'}}`, 200);
+    }
+    const r = await upstream(env, base + (m[3] || ""));
+    return json(r.body, r.status);
   }
 };
