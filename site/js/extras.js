@@ -82,9 +82,10 @@ const clubOfLink = (p, inner) => p.clubTag ? `<a class="blink" href="#club-${esc
 let selPro = null;
 let selGuide = null;
 let selGame = null;
+const proData = id => { const tag = "#" + id; return got("pro:" + id, null, null, async () => { try { return await getJSON("data/pros/" + id + ".json"); } catch { if (!API()) return null; const L2 = await fetchLive(id); return { tag, name: L2.P.name, trophies: L2.P.trophies, club: L2.P.club?.name || null, clubTag: L2.P.club?.tag || null, battles: L2.battles, profile: { icon: L2.P.icon, top: [...(L2.P.brawlers || [])].sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }, live: true }; } }) };
 function vPro() {
   const id = selPro, tag = "#" + id;
-  const f = got("pro:" + id, null, null, async () => { try { return await getJSON("data/pros/" + id + ".json"); } catch { if (!API()) return null; const L2 = await fetchLive(id); return { tag, name: L2.P.name, trophies: L2.P.trophies, club: L2.P.club?.name || null, clubTag: L2.P.club?.tag || null, battles: L2.battles, profile: { icon: L2.P.icon, top: [...(L2.P.brawlers || [])].sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }, live: true }; } });
+  const f = proData(id);
   if (f === undefined) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a>` + loadingBox();
   if (!f) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a><div class="empty">${t("proNotFound")}</div>`;
   const bs = (f.battles || []).filter(b => b.br);
@@ -107,7 +108,7 @@ function vPro() {
     <div class="box"><h3>${t("proTopBrawlers")}</h3>
       ${top.length ? `<div class="chips">${top.map(b => brLink(b, `<span class="bchip">${brImg(b, 34)}<span><b>${esc(pretty(b.name))}</b><small>${fmt(b.trophies)} · P${prest(b.trophies)}</small></span></span>`)).join("")}</div>` : `<p class="muted">${t("proTopSoon")}</p>`}
       <h3 style="margin-top:16px">${t("lastGames")}</h3>
-      ${bs.length ? `<ul class="ev">${bs.slice(0, 8).map(b => `<li><div class="li-i">${brLink(b.br, brImg(b.br, 30))}<div><b>${brLink(b.br, esc(pretty(b.br.name)))} · ${esc(modeName(modeOf(b)))}</b><small>${whenTxt(parseBT(b.t))}${b.ev?.map ? ` · ${b.ev.id ? `<a class="blink" href="#map-${esc(b.ev.id)}">${esc(mapNm(b.ev.map))}</a>` : esc(mapNm(b.ev.map))}` : ""}</small></div></div><span class="pill ${isWin(b) ? "si" : "no"}">${b.tc != null ? sign(b.tc) : isWin(b) ? t("win") : t("loss")}</span></li>`).join("")}</ul>` : `<p class="muted">—</p>`}
+      ${bs.length ? `<ul class="ev">${bs.slice(0, 8).map(b => gameRow(b, id)).join("")}</ul>` : `<p class="muted">—</p>`}
     </div>
   </div>
   <div class="box" style="margin-top:20px"><h3>${t("linkStream")}</h3>

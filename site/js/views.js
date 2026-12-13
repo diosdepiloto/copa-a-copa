@@ -609,14 +609,41 @@ function proLastHtml(g) {
   const mates = g.mates.length ? (L() === "es" ? " con " : " with ") + g.mates.slice(0, 2).map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ") + (g.mates.length > 2 ? ` +${g.mates.length - 2}` : "") : "";
   return `<span class="plast${on ? " on" : ""}"><i></i>${L() === "es" ? "Última partida" : "Last game"} ${when}${br ? " · " + br : ""}${g.mode ? " · " + esc(modeName(g.mode)) : ""}${mates}</span>`;
 }
+function rkAlt(kind, scope, cc) {
+  const es = L() === "es", n = window.rkN || 10;
+  const more = len => `<div class="morebar">${len > n ? `<button data-rkn="${n + 10}">${t("seeMore", { n: Math.min(10, len - n) })}</button>` : ""}${n > 10 ? `<button data-rkn="10">${t("seeLess")}</button>` : ""}</div>`;
+  const who = p => `<span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(String(p.tag).replace("#", ""))}"><b>${esc(clean(p.name || p.tag))}</b></a>`;
+  if (kind === "elo") {
+    const E = got("rkE", "data/rankings/elo.json", null);
+    if (E === undefined) return loadingBox();
+    if (!E?.top?.length) return `<p class="muted">${es ? "Empezando a reunir jugadores de Maestros… vuelve en un rato." : "Starting to gather Masters players… check back soon."}</p>`;
+    const rows = E.top.slice(0, n).map(p => { const rk = p.rn ? { name: p.rn, rank: p.rk } : null; return `<tr><td>${p.rank}</td><td>${who(p)}<br><small class="muted">${rk ? `<span class="prk">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b></span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: p.clubTag }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n"><b>${fmt(p.elo)}</b></td><td class="n">${favBtn(p.tag, p.name)}</td></tr>`; }).join("");
+    return `<table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">Elo</th><th></th></tr></thead><tbody>${rows}</tbody></table>${more(E.top.length)}
+      <p class="muted small">${es ? `<b>Top elo propio:</b> el juego no publica un ranking de elo, así que la app apunta a cada jugador de Maestros que ve en clasificatoria y consulta su elo, poco a poco y cada pocas horas. Ya conoce ${fmt(E.known)} jugadores; cuanto más rastrea, más se acerca al top real.` : `<b>Our own elo top:</b> the game doesn't publish an elo leaderboard, so the app notes every Masters player it sees in ranked and checks their elo every few hours. It knows ${fmt(E.known)} players so far; the more it tracks, the closer it gets to the real top.`}</p>`;
+  }
+  if (kind === "club") {
+    const list = scope === "local" ? got("rkCL", "data/rankings/clubs-" + cc + ".json", []) : got("rkCG", "data/rankings/clubs-global.json", []);
+    if (list === undefined) return loadingBox();
+    return list.length ? `<table class="tbl"><thead><tr><th>#</th><th>Club</th><th class="n">${t("trophiesCap")}</th><th class="n"></th></tr></thead><tbody>${list.slice(0, n).map(c => `<tr class="${c.tag === P?.club?.tag ? "me" : ""}"><td>${c.rank}</td><td>${clubLink(c, `<span class="cell-i">${clubBadge(c.badge, 28)}<b>${esc(clean(c.name))}</b></span>`)}</td><td class="n">${fmt(c.trophies)}</td><td class="n muted">${c.members ?? ""}/30</td></tr>`).join("")}</tbody></table>${more(list.length)}` : `<p class="muted">${t("clubsSoon")}</p>`;
+  }
+  const rk = got("rkB", "data/rankings/brawlers.json", { b: {} });
+  if (rk === undefined) return loadingBox();
+  const cat = (D.cat || []).length ? D.cat : brawlers();
+  const ids = Object.keys(rk.b || {}), opts = ids.map(id => ({ id, nm: pretty((cat.find(x => String(x.id) === id) || {}).name || id) })).sort((a, b) => a.nm.localeCompare(b.nm));
+  const myTop = String([...brawlers()].sort((a, b) => b.trophies - a.trophies)[0]?.id || ""), sel = ids.includes(String(settings.rkBr)) ? String(settings.rkBr) : ids.includes(myTop) ? myTop : opts[0]?.id;
+  const loc = scope === "local", list = (loc ? rk.c?.[sel] : rk.b?.[sel]) || [];
+  return `<div class="row" style="margin:6px 0 8px"><select id="rkBr" aria-label="Brawler">${opts.map(o => `<option value="${o.id}" ${o.id === sel ? "selected" : ""}>${esc(o.nm)}</option>`).join("")}</select>${sel ? brLink({ id: sel }, brImg({ id: sel }, 36)) : ""}</div>
+    ${list.length ? `<table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>${list.map(p => `<tr><td>${p.rank}</td><td>${who(p)}<br><small class="muted">${p.club ? esc(clean(p.club)) : ""}</small></span></span></td><td class="n">${fmt(p.trophies)}</td><td class="n">${favBtn(p.tag, p.name)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">${loc && !rk.c ? (es ? "El ranking por país se está preparando; estará en unas horas." : "The country ranking is being prepared; ready in a few hours.") : "—"}</p>`}
+    <p class="muted small">${es ? "Ranking oficial: los 10 mejores con cada brawler." : "Official ranking: the top 10 with each brawler."}</p>`;
+}
 function vPros() {
   const cc = meta?.country || "ES";
   const glob = got("rkG", "data/rankings/global.json", []), loc2 = got("rkL", "data/rankings/" + cc + ".json", []), sum = got("proSum", "data/pros/summary.json", null);
   if (glob === undefined || loc2 === undefined || sum === undefined) return `<h2>${t("tabs.pros")}</h2>` + loadingBox();
   if (!glob.length && !sum) return `<h2>${t("tabs.pros")}</h2><div class="empty">${t("prosSoon")}</div>`;
   const fol = settings.follow || [];
-  const scope = settings.rkScope || "global", list = scope === "local" ? loc2 : glob;
-  const q = (settings.proQ || "").toLowerCase();
+  const scope = settings.rkScope || "global", list = scope === "local" ? loc2 : glob, kind = settings.rkKind || "tr";
+  const q = kind === "tr" ? (settings.proQ || "").toLowerCase() : "";
   const res = (q ? [...glob, ...loc2].filter((p, i, a) => a.findIndex(x => x.tag === p.tag) === i && p.name.toLowerCase().includes(q)) : list).slice(0, q ? 50 : 50);
   const sumBy = new Map((sum?.pros || []).map(p => [p.tag, p]));
   const findP = tag => sumBy.get(tag) || glob.find(p => p.tag === tag) || loc2.find(p => p.tag === tag);
@@ -634,13 +661,14 @@ function vPros() {
       <div class="pchips">${s ? `<span class="pchip">${s.wr ?? "—"} % · ${s.games} ${t("gamesN")}</span>${s.fav ? `<span class="pchip">${brN(s.fav, esc(pretty(s.fav)))}</span>` : ""}` : ""}</div>${star(p)}</li>`; }).join("")}</ul>` : `<p class="muted">${t("favEmpty")}</p>`}</div>
   <div class="cols">
     <div class="box"><h3>${t("rankings")}</h3>
-      <div class="tools"><input type="search" id="proq" placeholder="${esc(t("searchPro"))}" value="${esc(settings.proQ || "")}">
-        ${q ? "" : `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${scope !== "local"}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${scope === "local"}">${esc(t("country", { c: cc }))}</button></div>`}</div>
-      <table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>
+      <div class="seg rkkind">${[["tr", L() === "es" ? "Copas" : "Trophies"], ["elo", "Elo"], ["club", L() === "es" ? "Clubes" : "Clubs"], ["br", L() === "es" ? "Por brawler" : "By brawler"]].map(([k, l]) => `<button class="chip" data-rkkind="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div>
+      <div class="tools">${kind === "tr" ? `<input type="search" id="proq" placeholder="${esc(t("searchPro"))}" value="${esc(settings.proQ || "")}">` : ""}
+        ${q || kind === "elo" ? "" : `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${scope !== "local"}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${scope === "local"}">${esc(t("country", { c: cc }))}</button></div>`}</div>
+      ${kind === "tr" ? `      <table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>
       ${(() => { const shown = res.slice(0, q ? 50 : (window.proN || 10)); freshPros(shown.map(p => p.tag)); return shown; })().map(p => { const sp = sumBy.get(p.tag), lv = PRO_LIVE[p.tag], rk = lv?.ranked || sp?.rk, trs = lv?.trophies ?? p.trophies; return `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a> <a class="lnk" href="${esc(profileUrl(p.tag))}" target="_blank" rel="noopener" title="${esc(t("openNewTab"))}" aria-label="${esc(t("openNewTab"))}">↗</a><br><small class="muted">${rk?.name ? `<span class="prk" title="${esc(t("rankedNow"))}">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: sp?.clubTag }, esc(clean(p.club))) : ""}${proLastHtml(lv?.last)}</small></span></span></td><td class="n">${fmt(trs)}</td><td class="n">${star(p)}</td></tr>`; }).join("") || `<tr><td colspan="4">${t("noMatch")}</td></tr>`}
       </tbody></table>
       ${!q ? `<div class="morebar">${res.length > (window.proN || 10) ? `<button id="proMore">${t("seeMore", { n: Math.min(10, res.length - (window.proN || 10)) })}</button>` : ""}${(window.proN || 10) > 10 ? `<button id="proLess">${t("seeLess")}</button>` : ""}</div>` : ""}
-      <p class="muted small">${t("rankNote")} ${proLiveNote()}</p>
+      <p class="muted small">${t("rankNote")} ${proLiveNote()}</p>` : rkAlt(kind, scope, cc)}
     </div>
     <div class="box"><div class="row"><h3 style="margin:0">${t("proPicks")}</h3>${ptypeSeg()}</div>${ptypeNote()}<div class="row" style="margin-top:6px">
       <select id="proMode" aria-label="${t("byMode")}"><option value="">${t("allModes")}</option>${Object.keys(sum?.byMode || {}).map(m => `<option value="${esc(m)}" ${m === modeSel ? "selected" : ""}>${esc(modeName(m))}</option>`).join("")}</select></div>
@@ -760,24 +788,27 @@ function dayBarsHtml(dl) {
       ${played.length < 3 ? `<p class="muted small" style="margin:8px 0 0">${L() === "es" ? "Con más días jugados verás aquí tu tendencia." : "Play more days to see your trend here."}</p>` : ""}`;
 }
 
-const gameRow = b => `<li class="gamerow" data-go="#partida-${encodeURIComponent(b.t)}"><div class="li-i">${b.br ? brLink(b.br, brImg(b.br, 34)) : ""}<div><b>${b.ev?.id ? `<a class="blink" href="#map-${esc(b.ev.id)}">${esc(modeName(modeOf(b)))}</a>` : esc(modeName(modeOf(b)))}</b><small class="gl">${[b.br ? `<span>${brLink(b.br, esc(pretty(b.br.name)))}</span>` : "", `<span>${whenTxt(parseBT(b.t))}</span>`, b.ev?.map ? `<span>${b.ev.id ? `<a class="blink" href="#map-${esc(b.ev.id)}">${esc(mapNm(b.ev.map))}</a>` : esc(mapNm(b.ev.map))}</span>` : ""].filter(Boolean).join(" · ")}</small>${(() => { const x = [b.rank != null ? `<span>${t("place")} ${b.rank}</span>` : "", b.lo && b.lo[0] != null && b.type === "ranked" ? `<span>${t("lobbyVs", { t: fmt(Math.round(b.lo[0])), p: b.lo[1] ?? "—" })}</span>` : b.lo && b.type === "soloRanked" && b.lo[0] <= 22 ? `<span>${esc(rankName(b.lo[0]))}</span>` : "", b.bot?.[0] ? `<span class="botc" title="${esc(t("botsT"))}">${ui("bot", 14)} ${b.bot[0]}</span>` : ""].filter(Boolean); return x.length ? `<small class="gl">${x.join(" · ")}</small>` : ""; })()}</div></div><span class="pill ${isWin(b) ? "si" : "no"}">${b.tc != null ? sign(b.tc) : isWin(b) ? t("win") : t("loss")}</span><span class="gchev" aria-hidden="true">›</span></li>`;
+const gameRow = (b, own) => `<li class="gamerow" data-go="#partida-${own ? own + "~" : ""}${encodeURIComponent(b.t)}"><div class="li-i">${b.br ? brLink(b.br, brImg(b.br, 34)) : ""}<div><b>${b.ev?.id ? `<a class="blink" href="#map-${esc(b.ev.id)}">${esc(modeName(modeOf(b)))}</a>` : esc(modeName(modeOf(b)))}</b><small class="gl">${[b.br ? `<span>${brLink(b.br, esc(pretty(b.br.name)))}</span>` : "", `<span>${whenTxt(parseBT(b.t))}</span>`, b.ev?.map ? `<span>${b.ev.id ? `<a class="blink" href="#map-${esc(b.ev.id)}">${esc(mapNm(b.ev.map))}</a>` : esc(mapNm(b.ev.map))}</span>` : ""].filter(Boolean).join(" · ")}</small>${(() => { const x = [b.rank != null ? `<span>${t("place")} ${b.rank}</span>` : "", b.lo && b.lo[0] != null && b.type === "ranked" ? `<span>${t("lobbyVs", { t: fmt(Math.round(b.lo[0])), p: b.lo[1] ?? "—" })}</span>` : b.lo && b.type === "soloRanked" && b.lo[0] <= 22 ? `<span>${esc(rankName(b.lo[0]))}</span>` : "", b.bot?.[0] ? `<span class="botc" title="${esc(t("botsT"))}">${ui("bot", 14)} ${b.bot[0]}</span>` : ""].filter(Boolean); return x.length ? `<small class="gl">${x.join(" · ")}</small>` : ""; })()}</div></div><span class="pill ${isWin(b) ? "si" : "no"}">${b.tc != null ? sign(b.tc) : isWin(b) ? t("win") : t("loss")}</span><span class="gchev" aria-hidden="true">›</span></li>`;
 
 // ───────── vista: detalle de una partida ─────────
 const W_SHOT = S => { const n = v => { const m = String(v || "").split(" · ")[0].replace(/,/g, "").match(/[0-9]+(\.[0-9]+)?/); return m ? parseFloat(m[0]) : null; }; const a = n(S?.Attack); if (!a || /per second|por segundo/i.test(S?.AttackLabel || "")) return null; return { d: a * (n(S.AttackBullets) || 1), h: n(S.Health) }; };
 function duelOf(a, b) { const W = got("wiki", "data/wiki.json", { b: {} }) || { b: {} }; const A = W_SHOT(W.b?.[UP(a)]?.stats), B = W_SHOT(W.b?.[UP(b)]?.stats); if (!A?.d || !A?.h || !B?.d || !B?.h) return null; return { k: Math.ceil(B.h / A.d), d: Math.ceil(A.h / B.d) }; }
 function vPartida() {
-  const es = L() === "es", back = `<a class="back" href="#historial">‹ ${t("history")}</a>`;
-  const b = battles.find(x => x.t === selGame);
+  const es = L() === "es", [own, gt] = String(selGame).includes("~") ? String(selGame).split("~") : [null, selGame];
+  const od = own ? proData(own) : null;
+  if (od === undefined) return loadingBox();
+  const back = own ? `<a class="back" href="#pro-${esc(own)}">‹ ${esc(clean(od?.name || own))}</a>` : `<a class="back" href="#historial">‹ ${t("history")}</a>`;
+  const b = (own ? od?.battles || [] : battles).find(x => x.t === gt);
   if (!b) return back + `<div class="empty">${es ? "No encuentro esa partida (se guardan los últimos 60 días)." : "Game not found (the last 60 days are kept)."}</div>`;
   MU();
-  const me = String(cur() || "").replace("#", ""), win = isWin(b), myBr = b.br?.name;
+  const me = own || String(cur() || "").replace("#", ""), win = isWin(b), myBr = b.br?.name;
   const typ = b.type === "soloRanked" ? (es ? "Clasificatoria" : "Ranked") : b.type === "ranked" ? (es ? "Copas" : "Trophies") : b.type === "friendly" ? (es ? "Amistosa" : "Friendly") : (b.type || "");
   const dur = b.du ? `${Math.floor(b.du / 60)}:${String(b.du % 60).padStart(2, "0")}` : null;
   const ranked = b.type === "soloRanked";
   const chip = (txt, cls = "") => `<span class="pchip ${cls}">${txt}</span>`;
   const prow = p => { const [tag, name, br, tr, pw, , bot] = p; const isMe = tag === me, star = b.sp && b.sp === tag;
     return `<li class="${isMe ? "me" : ""}">${br ? brLink({ name: br }, brImg({ name: br }, 36)) : `<span class="abph"></span>`}<div><b>${bot ? esc(name || "Bot") : `<a class="blink" href="#pro-${esc(tag)}">${esc(name || tag)}</a>`}</b><small>${br ? brLink({ name: br }, esc(pretty(br))) : ""}</small></div>
-    <div class="pchips">${isMe ? chip(es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : fmt(tr) + " 🏆") : ""}</div></li>`; };
+    <div class="pchips">${isMe ? chip(own ? esc(clean(name || tag)) : es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : fmt(tr) + " 🏆") : ""}</div></li>`; };
   const avgOf = l => { const v = l.filter(p => !p[6]); const a = k => { const x = v.map(p => p[k]).filter(n => typeof n === "number"); return x.length ? Math.round(x.reduce((s, n) => s + n, 0) / x.length * 10) / 10 : null; }; return { tr: a(3), pw: a(4) }; };
   let teams = "";
   if (b.pl?.length) {
@@ -788,15 +819,15 @@ function vPartida() {
     else if (sd || groups.length > 2) teams = `<div class="box" style="margin-top:16px"><h3>${es ? "Clasificación" : "Standings"}</h3>${groups.map((g, i) => `<p class="muted small" style="margin:12px 0 0"><b>${es ? "Puesto" : "Place"} ${i + 1}</b>${g.some(p => p[0] === me) ? (es ? " · tu equipo" : " · your team") : ""}</p><ul class="plist">${g.map(prow).join("")}</ul>`).join("")}</div>`;
     else { const mine = groups.findIndex(g => g.some(p => p[0] === me));
       const ordered = mine > 0 ? [groups[mine], ...groups.filter((_, i) => i !== mine)] : groups;
-      teams = `<div class="cols" style="margin-top:16px">${ordered.map((g, i) => { const av = avgOf(g); return `<div class="box"><h3>${groups.length === 2 ? (i === 0 ? (es ? "Tu equipo" : "Your team") : (es ? "Rivales" : "Opponents")) : (es ? `Equipo ${i + 1}` : `Team ${i + 1}`)}</h3><p class="muted small" style="margin-top:-4px">${av.tr != null ? (ranked ? (es ? "Rango medio " : "Avg rank ") + esc(rankName(Math.round(av.tr))) : fmt(Math.round(av.tr)) + (es ? " copas de media" : " avg trophies")) : ""}${av.pw != null ? ` · ${es ? "nivel medio" : "avg level"} ${av.pw}` : ""}</p><ul class="plist">${g.map(prow).join("")}</ul></div>`; }).join("")}</div>`; }
+      teams = `<div class="cols" style="margin-top:16px">${ordered.map((g, i) => { const av = avgOf(g); return `<div class="box"><h3>${groups.length === 2 ? (i === 0 ? (own ? (es ? "Su equipo" : "Their team") : es ? "Tu equipo" : "Your team") : (es ? "Rivales" : "Opponents")) : (es ? `Equipo ${i + 1}` : `Team ${i + 1}`)}</h3><p class="muted small" style="margin-top:-4px">${av.tr != null ? (ranked ? (es ? "Rango medio " : "Avg rank ") + esc(rankName(Math.round(av.tr))) : fmt(Math.round(av.tr)) + (es ? " copas de media" : " avg trophies")) : ""}${av.pw != null ? ` · ${es ? "nivel medio" : "avg level"} ${av.pw}` : ""}</p><ul class="plist">${g.map(prow).join("")}</ul></div>`; }).join("")}</div>`; }
   } else if (b.op || b.mt) {
     const r = (x, who) => `<li>${brImg({ name: x[0] }, 36)}<div><b>${brLink({ name: x[0] }, esc(pretty(x[0])))}</b><small>${who}</small></div><div class="pchips">${x[2] != null ? chip((es ? "nv. " : "lvl ") + x[2]) : ""}${x[1] != null ? chip(fmt(x[1]) + " 🏆") : ""}</div></li>`;
-    teams = `<div class="cols" style="margin-top:16px"><div class="box"><h3>${es ? "Tu equipo" : "Your team"}</h3><ul class="plist">${(b.mt || []).map(x => r(x, es ? "compañero" : "teammate")).join("")}</ul></div><div class="box"><h3>${es ? "Rivales" : "Opponents"}</h3><ul class="plist">${(b.op || []).map(x => r(x, es ? "rival" : "opponent")).join("")}</ul></div></div>
+    teams = `<div class="cols" style="margin-top:16px"><div class="box"><h3>${own ? (es ? "Su equipo" : "Their team") : es ? "Tu equipo" : "Your team"}</h3><ul class="plist">${(b.mt || []).map(x => r(x, es ? "compañero" : "teammate")).join("")}</ul></div><div class="box"><h3>${es ? "Rivales" : "Opponents"}</h3><ul class="plist">${(b.op || []).map(x => r(x, es ? "rival" : "opponent")).join("")}</ul></div></div>
     <p class="muted small">${es ? "Esta partida es anterior al detalle completo: solo se guardaron los brawlers de cada equipo." : "This game predates full details: only each team's brawlers were saved."}</p>`;
   }
   // Duelos y datos contra cada rival (partidas de dos equipos)
   const opps = b.pl?.length && !String(b.ts || "").startsWith("solo") ? (() => { const myT = b.pl.find(p => p[0] === me)?.[5]; return b.pl.filter(p => p[5] !== myT && !p[6] && p[2]).map(p => p[2]); })() : (b.op || []).map(x => x[0]);
-  const vs = myBr && opps.length ? `<div class="box" style="margin-top:16px"><h3>${es ? `Tu ${esc(pretty(myBr))} contra cada rival` : `Your ${esc(pretty(myBr))} vs each opponent`}</h3>
+  const vs = myBr && opps.length ? `<div class="box" style="margin-top:16px"><h3>${es ? `${own ? "Su" : "Tu"} ${esc(pretty(myBr))} contra cada rival` : `${own ? "Their" : "Your"} ${esc(pretty(myBr))} vs each opponent`}</h3>
     <table class="tbl"><thead><tr><th>${es ? "Rival" : "Opponent"}</th><th class="n">${es ? "Duelo" : "Duel"}</th><th class="n">${es ? "Comunidad" : "Community"}</th><th class="n">${es ? "Tú" : "You"}</th></tr></thead><tbody>${[...new Set(opps)].map(o => {
       const du = duelOf(myBr, o), mu = muWr(myBr, o, b.type === "soloRanked" ? "ranked" : "trophy"), rec = battles.filter(x => x.br?.name === myBr && ((x.op || []).some(y => y[0] === o) || (x.pl || []).some(y => y[2] === o && y[5] !== (x.pl.find(z => z[0] === me)?.[5])))), w = rec.filter(isWin).length;
       return `<tr><td>${brLink({ name: o }, `<span class="cell-i">${brImg({ name: o }, 26)}${esc(pretty(o))}</span>`)}</td><td class="n">${du ? `<b class="${du.k < du.d ? "pos" : du.k > du.d ? "neg" : ""}">${du.k}·${du.d}</b>` : "—"}</td><td class="n">${mu && mu.n >= 30 ? `<b class="${mu.wr >= 52 ? "pos" : mu.wr <= 48 ? "neg" : ""}">${mu.wr} %</b>` : "—"}</td><td class="n">${rec.length ? `${w}–${rec.length - w}` : "—"}</td></tr>`; }).join("")}</tbody></table>

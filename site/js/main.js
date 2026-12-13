@@ -14,7 +14,7 @@ function paintChrome() {
   document.documentElement.lang = L();
   $("brandName").textContent = t("appName"); document.title = t("appName");
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === L()));
-  const rt = route(), rtab = PARENT[rt] || rt;
+  const rt = route(), rtab = rt === "partida" && String(selGame).includes("~") ? "pros" : PARENT[rt] || rt;
   $("tabs").innerHTML = TABS.map(k => `<a href="#${k}" aria-current="${rtab === k ? "page" : "false"}">${t("tabs." + k)}</a>`).join("");
   const NI = { perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', hoy: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', metas: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>', brawlers: '<circle cx="9" cy="9" r="3.2"/><circle cx="16.5" cy="10" r="2.6"/><path d="M3.5 19c.8-3.3 3-5 5.5-5s4.7 1.7 5.5 5M14 15c2.6-.4 5.4.9 6.5 4"/>', analisis: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>', mas: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>' };
   const ico = k => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NI[k]}</svg>`;
@@ -67,6 +67,8 @@ document.addEventListener("click", e => {
   if (d.f) { filter = d.f; render(); return; }
   if (d.fol) { const f = new Set(favs()); const on = f.has(d.fol); on ? f.delete(d.fol) : f.add(d.fol); settings.follow = [...f]; settings.favNames = { ...(settings.favNames || {}), [d.fol]: d.fname || favName(d.fol) }; saveSettings(); toast((on ? "☆ " : "★ ") + t(on ? "favRemoved" : "favAdded", { n: d.fname || favName(d.fol) }), on ? "" : "ok"); render(); return; }
   if (d.scope) { settings.rkScope = d.scope; saveSettings(); render(); return; }
+  if (d.rkkind) { settings.rkKind = d.rkkind; window.rkN = 10; saveSettings(); render(); return; }
+  if (d.rkn) { window.rkN = +d.rkn; render(); return; }
   if (d.cdel) { const c = [...(my.coll || DEFAULT_COLL)]; c.splice(+d.cdel, 1); my.coll = c; saveMy(); render(); return; }
   if (b.id === "collAll") { settings.collAll = !settings.collAll; saveSettings(); render(); return; }
   if (b.id === "refresh") { refresh(); return; }
@@ -141,6 +143,7 @@ document.addEventListener("change", e => {
   else if (el.id === "cmpSel") { cmpTag = el.value; render(); }
   else if (el.id === "cmpBr" || el.id === "cmpMode" || el.id === "cmpMap") { const f = { ...(settings.cmpF || {}) }; f[{ cmpBr: "br", cmpMode: "mode", cmpMap: "map" }[el.id]] = el.value || null; if (el.id === "cmpMode") f.map = null; settings.cmpF = f; saveSettings(); render(); }
   else if (el.id === "clubSort") { settings.clubSort = el.value; saveSettings(); render(); }
+  else if (el.id === "rkBr") { settings.rkBr = el.value; saveSettings(); render(); }
   else if (el.id === "proMode") { settings.proMode = el.value; saveSettings(); render(); }
   else if (d.ch != null || d.ct != null) { const c = (my.coll || DEFAULT_COLL).map(x => ({ ...x })), i = +(d.ch ?? d.ct), v = Math.max(0, Math.round(+el.value || 0)); if (d.ch != null) c[i].have = v; else c[i].total = v; my.coll = c; saveMy(); render(); }
 });

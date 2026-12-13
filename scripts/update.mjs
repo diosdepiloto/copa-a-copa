@@ -1,6 +1,6 @@
 // Descarga tus datos de la API oficial de Brawl Stars y los guarda en site/data/.
 // Lo ejecuta GitHub Actions cada 20 minutos. No necesita instalar nada (Node 20+).
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -153,7 +153,7 @@ async function updatePlayer(rawTag, cfg) {
 async function updateFollowed(cfg) {
   if (!cfg.api || !KEY) return "sin worker";
   const { createHash } = await import("node:crypto");
-  const { rm, readdir } = await import("node:fs/promises");
+  const { rm } = await import("node:fs/promises");
   const res = await fetch(cfg.api.replace(/\/$/, "") + "/follow", { headers: { "X-Key": createHash("sha256").update(KEY).digest("hex") } });
   if (res.status === 501 || res.status === 404) return res.status === 501 ? "sin KV" : "worker sin actualizar";
   if (!res.ok) throw new Error("lista de seguidos: HTTP " + res.status);
@@ -519,17 +519,42 @@ async function updateWiki() {
   return Object.keys(out).length;
 }
 
+// Top elo propio: no hay ranking oficial de elo, así que apuntamos a los jugadores de Maestros o más
+// que aparecen en partidas de clasificatoria y consultamos su elo poco a poco (los más antiguos primero).
+async function updateElo(cfg) {
+  const fp = join(DATA, "elo.json"), st = await readJSON(fp, { p: {} });
+  const P = st.p || {};
+  for (const [tag, name] of ELO_CAND) if (!P[tag]) P[tag] = { n: name, at: 0 };
+  try { for (const f of await readdir(join(DATA, "pros"))) { const tag = f.replace(".json", ""); if (/^[0-9A-Z]+$/.test(tag) && !P[tag]) P[tag] = { n: null, at: 0 }; } } catch {}
+  const per = cfg.eloPerRun || 60;
+  const todo = Object.entries(P).filter(([, v]) => Date.now() - (v.at || 0) > 3 * 3600e3).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (b[1].e || 0) - (a[1].e || 0)).slice(0, per);
+  let ok = 0;
+  for (const [tag] of todo) {
+    try { const p = await api(`/players/${enc(tag)}`); P[tag] = { n: p.name, e: p.rankedElo ?? null, r: p.rankedRank ?? null, rn: p.rankedRankName || null, c: p.club?.name || null, ct: p.club?.tag || null, i: p.icon?.id ?? null, tr: p.trophies, at: Date.now() }; ok++; }
+    catch (e) { if (/404/.test(e.message)) delete P[tag]; else P[tag].at = Date.now(); }
+  }
+  // si la lista crece mucho, fuera los que ya no están en Maestros
+  if (Object.keys(P).length > 4000) for (const [tag, v] of Object.entries(P)) if (v.r != null && v.r < 19) delete P[tag];
+  await writeJSON(fp, { at: new Date().toISOString(), p: P });
+  const top = Object.entries(P).filter(([, v]) => v.e != null).sort((a, b) => b[1].e - a[1].e).slice(0, 200).map(([tag, v], i) => ({ rank: i + 1, tag: "#" + tag, name: v.n, elo: v.e, rk: v.r, rn: v.rn, club: v.c, clubTag: v.ct, icon: v.i, trophies: v.tr, at: v.at }));
+  await writeJSON(join(DATA, "rankings", "elo.json"), { at: new Date().toISOString(), known: Object.keys(P).length, checked: Object.values(P).filter(v => v.e != null).length, top });
+  return { known: Object.keys(P).length, checked: ok };
+}
+
 // Mejores jugadores del mundo con cada brawler (ranking oficial). Cada ~6 h.
-async function updateBrawlerRanks() {
-  const fp = join(DATA, "rankings", "brawlers.json"), old = await readJSON(fp, { at: null, b: {} });
+async function updateBrawlerRanks(cfg) {
+  const fp = join(DATA, "rankings", "brawlers.json"), old = await readJSON(fp, { at: null, b: {} }), CC = cfg?.country || null;
+  if (!old.c && CC) old.at = null;
   if (!process.env.FORCE_PROS && old.at && Date.now() - new Date(old.at) < 6 * 3600e3) return "skip";
   const cat = await readJSON(join(DATA, "brawlers.json"), []);
-  const b = { ...old.b };
+  const b = { ...old.b }, c = { ...(old.c || {}) };
   for (const x of cat) {
     try { const r = await api(`/rankings/global/brawlers/${x.id}?limit=10`); b[x.id] = (r.items || []).map(p => ({ rank: p.rank, tag: p.tag, name: p.name, trophies: p.trophies, club: p.club?.name || null, icon: p.icon?.id ?? null })); }
     catch (e) { console.error("✗ ranking brawler", x.id, e.message); }
+    if (CC) try { const r = await api(`/rankings/${encodeURIComponent(CC)}/brawlers/${x.id}?limit=10`); c[x.id] = (r.items || []).map(p => ({ rank: p.rank, tag: p.tag, name: p.name, trophies: p.trophies, club: p.club?.name || null, icon: p.icon?.id ?? null })); }
+    catch (e) { console.error("✗ ranking brawler país", x.id, e.message); }
   }
-  await writeJSON(fp, { at: new Date().toISOString(), b });
+  await writeJSON(fp, { at: new Date().toISOString(), b, cc: CC, c });
   return Object.keys(b).length;
 }
 
@@ -585,6 +610,7 @@ function teamMatch(raw) {
 const isBot = isBotP;
 function harvest(items, ownTag, ctx) {
   for (const raw of items || []) {
+    if (raw.battle?.type === "soloRanked") for (const p of [...(raw.battle.teams || []).flat(), ...(raw.battle.players || [])]) if (p?.tag && (p.brawler?.trophies ?? 0) >= 19 && (p.brawler?.trophies ?? 0) <= 22) ELO_CAND.set(normTag(p.tag), p.name);
     const tm = teamMatch(raw); if (!tm) continue;
     const { ty, b } = tm;
     for (const p of b.teams.flat()) if (p.name === "Brawler" && p.tag && !(p.tag in BOTC)) (ctx.named ||= new Set()).add(p.tag);
@@ -730,6 +756,7 @@ async function updateClubMembers(ct, cfg) {
 
 // Rankings y pros: cada ~2 horas para no abusar del proxy gratuito.
 const SEEDS = [];
+const ELO_CAND = new Map();
 let CRAWL_NAMED = new Set();
 async function updatePros(cfg) {
   const pm = join(DATA, "pros", "meta.json");
@@ -923,9 +950,10 @@ async function main() {
     try { console.log("✓ catálogo de mapas", await updateMapsAll()); mark("brawlapi", true); } catch (e) { console.error("✗ catálogo de mapas", e.message); mark("brawlapi", false, e.message); }
     try { console.log("✓ parche", await latestPatch(cfg)); mark("patch", true); } catch (e) { console.error("✗ parche", e.message); mark("patch", false, e.message); }
     try { const w = await updateWiki(); console.log("✓ wiki", w); if (w !== "skip" || !STATUS.wiki?.ok) mark("wiki", true); } catch (e) { console.error("✗ wiki", e.message); mark("wiki", false, e.message); }
-    try { console.log("✓ ranking por brawler", await updateBrawlerRanks()); } catch (e) { console.error("✗ ranking por brawler", e.message); }
+    try { console.log("✓ ranking por brawler", await updateBrawlerRanks(cfg)); } catch (e) { console.error("✗ ranking por brawler", e.message); }
     try { console.log("✓ bots verificados", JSON.stringify(await verifyBots(cfg))); } catch (e) { console.error("✗ bots", e.message); }
     try { const c = await crawl(cfg, SEEDS); console.log("✓ rastreo", JSON.stringify(c)); mark("crawl", true); STATUS.crawl.info = c; } catch (e) { console.error("✗ rastreo", e.message); mark("crawl", false, e.message); }
+    try { console.log("✓ top elo", JSON.stringify(await updateElo(cfg))); } catch (e) { console.error("✗ top elo", e.message); }
     try { console.log("✓ bots verificados (rastreo)", JSON.stringify(await verifyBots(cfg, CRAWL_NAMED))); } catch (e) { console.error("✗ bots", e.message); }
     try { console.log("✓ imágenes copiadas", await mirrorImages()); mark("cdn", true); } catch (e) { mark("cdn", false, e.message); }
     try { console.log("✓ estadísticas propias", await updateStats(cfg)); } catch (e) { console.error("✗ estadísticas", e.message); }

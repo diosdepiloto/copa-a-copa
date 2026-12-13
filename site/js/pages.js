@@ -254,10 +254,11 @@ function combatBox(w, name, WK) {
 }
 function topWithBrawler(id, name) {
   const rk = got("rkB", "data/rankings/brawlers.json", { b: {} }), sum = D.proSum;
-  const world = rk?.b?.[id] || [], pros = sum?.byBrawler?.[String(name).toUpperCase()] || [];
+  const loc = (settings.rkScope || "global") === "local" && rk?.c, cc = rk?.cc || meta?.country || "ES";
+  const world = (loc ? rk?.c?.[id] : rk?.b?.[id]) || [], pros = sum?.byBrawler?.[String(name).toUpperCase()] || [];
   if (rk === undefined) return "";
   return `<div class="cols" style="margin-top:20px">
-    <div class="box"><h3>${t("topWorldBr")}</h3>${world.length ? `<table class="tbl"><tbody>${world.slice(0, 10).map(p => `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 28)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a><br><small class="muted">${p.club ? clubOfLink({ tag: p.tag, club: p.club }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n"><b>${fmt(p.trophies)}</b></td></tr>`).join("")}</tbody></table>` : `<p class="muted">${t("rkSoon")}</p>`}</div>
+    <div class="box"><div class="row"><h3 style="margin:0">${loc ? (L() === "es" ? `Mejores de ${esc(cc)} con él` : `Top in ${esc(cc)} with it`) : t("topWorldBr")}</h3>${rk?.c ? `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${!loc}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${!!loc}">${esc(t("country", { c: cc }))}</button></div>` : ""}</div>${world.length ? `<table class="tbl"><tbody>${world.slice(0, 10).map(p => `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 28)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a><br><small class="muted">${p.club ? clubOfLink({ tag: p.tag, club: p.club }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n"><b>${fmt(p.trophies)}</b></td></tr>`).join("")}</tbody></table>` : `<p class="muted">${t("rkSoon")}</p>`}</div>
     <div class="box"><h3>${t("topProsBr")}</h3>${pros.length ? `<table class="tbl"><tbody>${pros.map(p => `<tr><td><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a></td><td class="n">${p.n} ${t("gamesN")}</td><td class="n"><b>${Math.round(p.w / p.n * 100)} %</b></td></tr>`).join("")}</tbody></table><p class="muted small">${t("topProsBrNote")}</p>` : `<p class="muted">${t("topProsNone")}</p>`}</div>
   </div>`;
 }
