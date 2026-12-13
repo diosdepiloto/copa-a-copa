@@ -531,10 +531,10 @@ async function updateElo(cfg) {
   for (const l of [...Object.values(brk.b || {}), ...Object.values(brk.c || {})]) more.push(...l);
   for (const p of more) { const tag = normTag(p.tag); if (tag && !P[tag]) P[tag] = { n: p.name, at: 0 }; }
   // pros conocidos de site/content.js (siempre dentro del seguimiento)
-  try { const ct = await readFile(join(ROOT, "site", "content.js"), "utf8"); for (const m of ct.matchAll(/"#([0-9A-Z]{6,12})"/g)) if (!P[m[1]]) P[m[1]] = { n: null, at: 0 }; } catch {}
+  const PRIO = new Set(); try { const ct = await readFile(join(ROOT, "site", "content.js"), "utf8"); for (const m of ct.matchAll(/"#([0-9A-Z]{6,12})"/g)) { PRIO.add(m[1]); if (!P[m[1]]) P[m[1]] = { n: null, at: 0 }; } } catch {}
   try { for (const f of await readdir(join(DATA, "pros"))) { const tag = f.replace(".json", ""); if (/^[0-9A-Z]+$/.test(tag) && !P[tag]) P[tag] = { n: null, at: 0 }; } } catch {}
   const per = cfg.eloPerRun || 60;
-  const todo = Object.entries(P).filter(([, v]) => Date.now() - (v.at || 0) > 3 * 3600e3).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (b[1].e || 0) - (a[1].e || 0)).slice(0, per);
+  const todo = Object.entries(P).filter(([, v]) => Date.now() - (v.at || 0) > 3 * 3600e3).sort((a, b) => (PRIO.has(b[0]) && !b[1].at) - (PRIO.has(a[0]) && !a[1].at) || (a[1].at || 0) - (b[1].at || 0) || (b[1].e || 0) - (a[1].e || 0)).slice(0, per);
   let ok = 0;
   for (const [tag] of todo) {
     try { const p = await api(`/players/${enc(tag)}`); P[tag] = { n: p.name, e: p.rankedElo ?? null, r: p.rankedRank ?? null, rn: p.rankedRankName || null, c: p.club?.name || null, ct: p.club?.tag || null, i: p.icon?.id ?? null, tr: p.trophies, at: Date.now() }; ok++; }
