@@ -86,7 +86,7 @@ document.addEventListener("click", e => {
   if (b.id === "howBtn" || b.id === "howBtn2") { howTo(); return; }
   if (d.ptype) { setPtype(d.ptype); return; }
   if (d.tsrc) { settings.tierSrc = d.tsrc; saveSettings(); render(); return; }
-  if (d.evn) { settings.evN = +d.evn; saveSettings(); render(); return; }
+  if (d.evn) { window.evOpen = !window.evOpen; render(); return; }
   if (d.sdel) { settings.streams = (settings.streams || []).filter(x => x.ch !== d.sdel); saveSettings(); render(); return; }
   if (d.mapalln) { settings.mapAllN = +d.mapalln; saveSettings(); render(); return; }
   if (b.id === "mapAct") { settings.mapAct = settings.mapAct === false; settings.mapAllN = 48; saveSettings(); render(); return; }

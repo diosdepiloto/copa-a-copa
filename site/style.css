@@ -862,7 +862,7 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .hcols{align-items:stretch}.hcols>.box{display:flex;flex-direction:column}.hcols .hfill{margin-top:auto;padding-top:12px}.hcols .morebar{margin-top:auto}
 
 /* v82 */
-.hoycols{align-items:stretch}.hoycols>.box,.hoycols>div>.box{display:flex;flex-direction:column;height:100%}.hoycols>div{display:flex;flex-direction:column}.hoycols .morebar{margin-top:auto;padding-top:10px}
+.hoycols{align-items:start}
 .toplist .kv>span:first-child{min-width:0}.toplist .cell-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pv{grid-template-columns:auto minmax(44px,auto);gap:6px}.pv .tag{font-size:11px;padding:1px 6px}
 /* v83 */
@@ -874,3 +874,16 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .evrow .pill,.evl .pill{line-height:1.4;align-self:center}
 .b .r1{flex-wrap:wrap;row-gap:4px}.b h3 .bnm>:first-child,.b h3 .bnm{overflow-wrap:normal;word-break:normal}.b .tags{margin-left:auto}
 @media(min-width:1200px){.evt tbody{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:22px}}
+/* v86 */
+.now:has(.nowimg){display:grid;grid-template-columns:76px minmax(0,1fr) auto;column-gap:18px;row-gap:2px;align-items:center;padding:16px 22px}
+.now:has(.nowimg) .nowimg{position:static;transform:none;width:76px!important;grid-column:1;grid-row:1/4}
+.now:has(.nowimg) .lbl,.now:has(.nowimg) h2,.now:has(.nowimg) .goal{grid-column:2;padding-right:0}
+.now:has(.nowimg) h2{font-size:clamp(28px,4vw,38px);margin:0;line-height:1}.now:has(.nowimg) .goal{font-size:15px}
+.now:has(.nowimg) .nums{grid-column:3;grid-row:1/4;gap:4px 22px}.now:has(.nowimg) .nums b{font-size:26px}
+.now:has(.nowimg) .bar{grid-column:1/-1;height:16px;margin:12px 0 0}
+@media(max-width:600px){.now:has(.nowimg){grid-template-columns:56px minmax(0,1fr)}.now:has(.nowimg) .nowimg{width:56px!important}.now:has(.nowimg) .nums{grid-column:1/-1;grid-row:auto;margin-top:8px}}
+.vsbox{padding:14px 18px}.vspick select{padding-top:8px;padding-bottom:8px}.vsbox>.row{margin:6px 0!important}
+.vstop{margin:4px 0}.vshead{grid-template-columns:auto auto;align-items:center;gap:10px}.vshead img{width:52px!important;height:52px!important}.vshead b{font-size:18px}
+.vstop>.vshead:last-child{direction:rtl}.vstop>.vshead:last-child b{direction:ltr}
+.vsbar{height:26px;margin:4px 0}.vsbar span{font-size:13px}.vsbox p.small{margin:4px 0 0}
+.vshead{justify-content:start;justify-self:start}.vstop>.vshead:last-child{justify-self:end}

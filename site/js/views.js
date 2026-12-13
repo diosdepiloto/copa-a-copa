@@ -2,7 +2,18 @@
 // Los archivos se cargan en orden (ver index.html) y comparten el ámbito global.
 // ───────── vista: hoy ─────────
 let lastN = 8;
+// Eventos activos: enseña solo los que caben a la altura de "Últimas partidas"
+function fitHoy() {
+  const L = document.querySelector("#v-hoy .hoycols>.box .ev"), R = document.querySelectorAll("#v-hoy .hoycols .evl>li");
+  if (!L || !R.length || window.evOpen || innerWidth < 900) return;
+  const lb = L.getBoundingClientRect().bottom; let k = 0;
+  for (const li of R) { if (li.getBoundingClientRect().bottom <= lb + 12) k++; else break; }
+  const all = document.querySelectorAll("#v-hoy .hoycols .evl>li").length;
+  k = Math.max(3, k);
+  if (k !== window.evFit && !(k >= all && !window.evFit)) { window.evFit = k; render(); }
+}
 function vHoy() {
+  requestAnimationFrame(() => requestAnimationFrame(fitHoy));
   const tb = todayBattles(), wins = tb.filter(isWin).length, tc = tb.reduce((s, b) => s + (b.tc || 0), 0);
   const now = Date.now();
   const active = rotation.filter(r => parseBT(r.start).getTime() <= now && parseBT(r.end).getTime() > now);
@@ -19,7 +30,7 @@ function vHoy() {
     </div>${hot.length ? `<p class="hotline">${ui("fire", 18)} ${t("onStreak")} ${hot.map(b => `${brLink(b, `<b>${esc(b.nice)}</b>`)} ${b.streak}`).join(" · ")}</p>` : ""}</div>` : "";
   const mapsInfo = got("maps", "data/maps.json", {}) || {};
   const updM = meta?.updatedAt ? Math.round((Date.now() - new Date(meta.updatedAt)) / 60000) : null;
-  const evN = settings.evN || 5, unplayed = evs.filter(e => !e.done).length;
+  const evN = window.evOpen ? 999 : innerWidth < 900 ? 5 : (window.evFit || 999), unplayed = evs.filter(e => !e.done).length;
   return `${!settings.welcomed && !viewTag ? findBox(true) : ""}${staleBox()}${followBox()}<div class="row" style="align-items:center"><h2 style="margin:0">${t("tabs.hoy")}</h2><button class="howbtn${settings.howSeen ? "" : " new"}" id="howBtn">${settings.howSeen ? "?" : ui("hello", 18) + " " + t("howShort")}</button></div><p class="sub">${esc(t("dayStarts", { h: String(rh()).padStart(2, "0") + ":00" }))}${liveAt ? " · ● " + t("live") : updM != null ? " · " + (updM < 1 ? t("updNow") : updM < 60 ? t("updMin", { n: updM }) : t("updH", { n: Math.round(updM / 60) })) : ""}</p>
   <div class="stats">
     <div class="st hl"><b>${wins}</b><span>${t("winsToday")}</span></div>
@@ -39,7 +50,7 @@ function vHoy() {
         ${evs.length ? `<ul class="evl">${evs.slice(0, evN).map(e => `<li><a class="evrow" href="#map-${esc(e.ev.id)}" style="--mc:${esc(modeMeta(e.ev.mode)?.color || "#ffc21a")}">
           <span class="evthumb">${mapImg(e.ev.id)}</span>
           <span class="evtxt"><b class="bn">${modeIcon(e.ev.mode, 22)}<span>${esc(mapNm(e.ev.map || ""))}</span></b><small class="muted">${esc(modeName(e.ev.mode))}${mapsInfo[e.ev.id]?.env ? " · " + esc(envName(mapsInfo[e.ev.id].env)) : ""} · ${esc(timeLeft(e))}</small></span>
-          <span class="pill ${e.done ? "si" : "no"}">${e.done ? t("playedToday") : t("notPlayed")}</span></a></li>`).join("")}</ul><div class="morebar">${evs.length > evN ? `<button data-evn="${evs.length}">${t("seeMore", { n: evs.length - evN })}</button>` : ""}${evN > 5 ? `<button data-evn="5">${t("seeLess")}</button>` : ""}<a class="small" href="#mapas" style="align-self:center">${t("allMaps")} →</a></div>` : `<p class="muted">${t("noRotation")}</p>`}
+          <span class="pill ${e.done ? "si" : "no"}">${e.done ? t("playedToday") : t("notPlayed")}</span></a></li>`).join("")}</ul><div class="morebar">${evs.length > evN ? `<button data-evn="1">${t("seeMore", { n: evs.length - evN })}</button>` : ""}${window.evOpen ? `<button data-evn="1">${t("seeLess")}</button>` : ""}<a class="small" href="#mapas" style="align-self:center">${t("allMaps")} →</a></div>` : `<p class="muted">${t("noRotation")}</p>`}
       </div>
         </div>
   </div>`;
