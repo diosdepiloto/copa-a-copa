@@ -617,8 +617,9 @@ function rkAlt(kind, scope, cc) {
     const E = got("rkE", "data/rankings/elo.json", null);
     if (E === undefined) return loadingBox();
     if (!E?.top?.length) return `<p class="muted">${es ? "Empezando a reunir jugadores de Maestros… vuelve en un rato." : "Starting to gather Masters players… check back soon."}</p>`;
-    const rows = E.top.slice(0, n).map(p => { const rk = p.rn ? { name: p.rn, rank: p.rk } : null; return `<tr><td>${p.rank}</td><td>${who(p)}<br><small class="muted">${rk ? `<span class="prk">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b></span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: p.clubTag }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n"><b>${fmt(p.elo)}</b></td><td class="n">${favBtn(p.tag, p.name)}</td></tr>`; }).join("");
-    return `<table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">Elo</th><th></th></tr></thead><tbody>${rows}</tbody></table>${more(E.top.length)}
+    const shown = E.top.slice(0, n); freshPros(shown.map(p => p.tag));
+    const rows = shown.map(p => { const lv = PRO_LIVE[p.tag], r0 = lv?.ranked, rk = r0 ? { name: r0.name, rank: r0.rank } : p.rn ? { name: p.rn, rank: p.rk } : null, elo = r0?.elo ?? p.elo, trs = lv?.trophies ?? p.trophies; return `<tr><td>${p.rank}</td><td>${who(p)}<br><small class="muted">${rk ? `<span class="prk">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b> · ${fmt(elo)}</span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: p.clubTag }, esc(clean(p.club))) : ""}${proLastHtml(lv?.last)}</small></span></span></td><td class="n">${trs != null ? fmt(trs) : "—"}</td><td class="n">${favBtn(p.tag, p.name)}</td></tr>`; }).join("");
+    return `<table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>${rows}</tbody></table>${more(E.top.length)}
       <p class="muted small">${es ? `<b>Top elo propio:</b> el juego no publica un ranking de elo, así que la app apunta a cada jugador de Maestros que ve en clasificatoria y consulta su elo, poco a poco y cada pocas horas. Ya conoce ${fmt(E.known)} jugadores; cuanto más rastrea, más se acerca al top real.` : `<b>Our own elo top:</b> the game doesn't publish an elo leaderboard, so the app notes every Masters player it sees in ranked and checks their elo every few hours. It knows ${fmt(E.known)} players so far; the more it tracks, the closer it gets to the real top.`}</p>`;
   }
   if (kind === "club") {
@@ -642,7 +643,7 @@ function vPros() {
   if (glob === undefined || loc2 === undefined || sum === undefined) return `<h2>${t("tabs.pros")}</h2>` + loadingBox();
   if (!glob.length && !sum) return `<h2>${t("tabs.pros")}</h2><div class="empty">${t("prosSoon")}</div>`;
   const fol = settings.follow || [];
-  const scope = settings.rkScope || "global", list = scope === "local" ? loc2 : glob, kind = settings.rkKind || "tr";
+  const scope = settings.rkScope || "global", list = scope === "local" ? loc2 : glob, kind = settings.rkKind === "club" ? "tr" : settings.rkKind || "tr";
   const q = kind === "tr" ? (settings.proQ || "").toLowerCase() : "";
   const res = (q ? [...glob, ...loc2].filter((p, i, a) => a.findIndex(x => x.tag === p.tag) === i && p.name.toLowerCase().includes(q)) : list).slice(0, q ? 50 : 50);
   const sumBy = new Map((sum?.pros || []).map(p => [p.tag, p]));
@@ -661,7 +662,7 @@ function vPros() {
       <div class="pchips">${s ? `<span class="pchip">${s.wr ?? "—"} % · ${s.games} ${t("gamesN")}</span>${s.fav ? `<span class="pchip">${brN(s.fav, esc(pretty(s.fav)))}</span>` : ""}` : ""}</div>${star(p)}</li>`; }).join("")}</ul>` : `<p class="muted">${t("favEmpty")}</p>`}</div>
   <div class="cols">
     <div class="box"><h3>${t("rankings")}</h3>
-      <div class="seg rkkind">${[["tr", L() === "es" ? "Copas" : "Trophies"], ["elo", "Elo"], ["club", L() === "es" ? "Clubes" : "Clubs"], ["br", L() === "es" ? "Por brawler" : "By brawler"]].map(([k, l]) => `<button class="chip" data-rkkind="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div>
+      <div class="seg rkkind">${[["tr", L() === "es" ? "Copas" : "Trophies"], ["elo", "Elo"], ["br", L() === "es" ? "Por brawler" : "By brawler"]].map(([k, l]) => `<button class="chip" data-rkkind="${k}" aria-pressed="${kind === k}">${l}</button>`).join("")}</div>
       <div class="tools">${kind === "tr" ? `<input type="search" id="proq" placeholder="${esc(t("searchPro"))}" value="${esc(settings.proQ || "")}">` : ""}
         ${q || kind === "elo" ? "" : `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${scope !== "local"}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${scope === "local"}">${esc(t("country", { c: cc }))}</button></div>`}</div>
       ${kind === "tr" ? `      <table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>

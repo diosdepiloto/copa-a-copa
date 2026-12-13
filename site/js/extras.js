@@ -88,7 +88,8 @@ function vPro() {
   const f = proData(id);
   if (f === undefined) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a>` + loadingBox();
   if (!f) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a><div class="empty">${t("proNotFound")}</div>`;
-  const bs = (f.battles || []).filter(b => b.br);
+  const bs = (f.battles || []).filter(b => b.br && (f.live || Date.now() - parseBT(b.t) < 14 * 864e5));
+  const bsLbl = f.live ? (L() === "es" ? `últimas ${bs.length} partidas` : `last ${bs.length} games`) : (L() === "es" ? `últimos 14 días · ${bs.length} partidas` : `last 14 days · ${bs.length} games`);
   const brs = [...group(bs, b => b.br.name)].map(([n, a]) => ({ n, id: a[0].br.id, a, wr: winPct(a), tr: a[0].br.tr })).sort((x, y) => y.a.length - x.a.length);
   const modes = [...group(bs, modeOf)].map(([m, a]) => ({ m, a, wr: winPct(a) })).sort((x, y) => y.a.length - x.a.length);
   const st = streamOf(tag), lv = st ? (LIVE[st.ch] || (checkLive(st.ch), null)) : null;
@@ -101,7 +102,7 @@ function vPro() {
     <div class="row" style="justify-content:flex-start;margin-top:10px">${favBtn(tag, f.name, true)}<a class="btn" href="${esc(profileUrl(tag))}" target="_blank" rel="noopener">${t("fullProfile")} ↗</a>${st ? `<a class="btn" href="https://www.twitch.tv/${esc(st.ch)}" target="_blank" rel="noopener">Twitch: ${esc(st.ch)} ↗</a>` : ""}</div>
   </div></div>
   <div class="cols">
-    <div class="box"><h3>${t("proPlays", { n: bs.length })}</h3>
+    <div class="box"><h3>${t("proPlays", { n: bsLbl })}</h3>
       ${brs.length ? brs.slice(0, 10).map(x => hbar(pretty(x.n), x.wr, x.wr + " %", x.a.length, brLink({ id: x.id }, brImg({ id: x.id, name: x.n }, 24)))).join("") : `<p class="muted">${t("noProBattles")}</p>`}
       ${modes.length ? `<h3 style="margin-top:16px">${t("byMode")}</h3>` + modes.slice(0, 6).map(x => hbar(modeName(x.m), x.wr, x.wr + " %", x.a.length, modeIcon(x.m, 20))).join("") : ""}
     </div>

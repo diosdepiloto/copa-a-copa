@@ -525,6 +525,11 @@ async function updateElo(cfg) {
   const fp = join(DATA, "elo.json"), st = await readJSON(fp, { p: {} });
   const P = st.p || {};
   for (const [tag, name] of ELO_CAND) if (!P[tag]) P[tag] = { n: name, at: 0 };
+  // más candidatos: los tops de copas (mundial y país) y los tops por brawler
+  const more = [...await readJSON(join(DATA, "rankings", "global.json"), []), ...(cfg.country ? await readJSON(join(DATA, "rankings", cfg.country + ".json"), []) : [])];
+  const brk = await readJSON(join(DATA, "rankings", "brawlers.json"), { b: {}, c: {} });
+  for (const l of [...Object.values(brk.b || {}), ...Object.values(brk.c || {})]) more.push(...l);
+  for (const p of more) { const tag = normTag(p.tag); if (tag && !P[tag]) P[tag] = { n: p.name, at: 0 }; }
   try { for (const f of await readdir(join(DATA, "pros"))) { const tag = f.replace(".json", ""); if (/^[0-9A-Z]+$/.test(tag) && !P[tag]) P[tag] = { n: null, at: 0 }; } } catch {}
   const per = cfg.eloPerRun || 60;
   const todo = Object.entries(P).filter(([, v]) => Date.now() - (v.at || 0) > 3 * 3600e3).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (b[1].e || 0) - (a[1].e || 0)).slice(0, per);
@@ -785,7 +790,7 @@ async function updatePros(cfg) {
       if (!info) { const p = await api(`/players/${enc(tag)}`); info = { name: p.name, trophies: p.trophies, club: p.club?.name || null, rank: global.find(g => normTag(g.tag) === tag)?.rank ?? null }; }
       const log = await api(`/players/${enc(tag)}/battlelog`);
       SEEDS.push([tag, log.items]);
-      const battles = mergeBattles(old.battles || [], log.items, tag, 7);
+      const battles = mergeBattles(old.battles || [], log.items, tag, 14);
       let profile = old.profile || null;
       if (!profile || !old.profAt || Date.now() - new Date(old.profAt) > 3600e3) {
         try { const p = await api(`/players/${enc(tag)}`); profile = { clubTag: p.club?.tag || null, icon: p.icon?.id ?? null, exp: p.expLevel ?? null, ranked: p.rankedRankName || null, rankedRank: p.rankedRank ?? null, elo: p.rankedElo ?? null, top: (p.brawlers || []).sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }; old.profAt = new Date().toISOString(); } catch (e) { console.error("✗ perfil pro", tag, e.message); }
