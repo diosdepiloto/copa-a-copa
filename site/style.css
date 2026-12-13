@@ -873,3 +873,4 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .cols:has(.mrar){align-items:stretch}.cols:has(.mrar)>.box:first-child{display:flex;flex-direction:column}.cols:has(.mrar)>.box:first-child .hb{flex:1;align-items:center}
 .evrow .pill,.evl .pill{line-height:1.4;align-self:center}
 .b .r1{flex-wrap:wrap;row-gap:4px}.b h3 .bnm>:first-child,.b h3 .bnm{overflow-wrap:normal;word-break:normal}.b .tags{margin-left:auto}
+@media(min-width:1200px){.evt tbody{grid-template-columns:repeat(3,minmax(0,1fr))!important;column-gap:22px}}

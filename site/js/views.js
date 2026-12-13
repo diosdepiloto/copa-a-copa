@@ -789,7 +789,7 @@ function vMeta() {
     const mp = sum.byMap?.[r.ev.map], mpN = mp ? mp.top.reduce((a, x) => a + x.n, 0) : 0;
     const useMap = mp && mpN >= 6, list = best(useMap ? mp.top : sum.byMode?.[r.ev.mode], 3);
     return { r, useMap, list };
-  }).sort((a, b) => b.list.length - a.list.length).map(({ r, useMap, list }) => `<tr>
+  }).sort((a, b) => b.list.length - a.list.length).filter((x, i, arr) => { window.evtTot = arr.length; return i < (window.evtN || 6); }).map(({ r, useMap, list }) => `<tr>
     <td><div class="evrow2"><a class="evthumb tall" href="#map-${esc(r.ev.id)}">${mapImg(r.ev.id)}</a><div class="evinfo"><a class="evmini" href="#map-${esc(r.ev.id)}"><span><b class="bn">${modeIcon(r.ev.mode, 18)}<span>${esc(mapNm(r.ev.map || ""))}</span></b><small class="muted">${esc(modeName(r.ev.mode))} · ${useMap ? t("onMap") : t("onMode")}</small></span></a>
     <div class="picks">${list.length ? list.map(x => brLink(x, `<span class="pk" title="${esc(pretty(x.name))} · ${Math.round(x.w / x.n * 100)} % · ${x.n}">${brImg(x, 34)}<small>${Math.round(x.w / x.n * 100)}%</small></span>`)).join("") : `<span class="muted small">${t("noPicks")}</span>`}</div></div></div></td></tr>`).join("");
   const tr = trends(sum);
@@ -800,7 +800,7 @@ function vMeta() {
   <p class="sub">${t("metaIntro", { g: fmt(sum.games || games), p: sum.pros?.length || 0, d: sum.days || 7 })}</p>
   <div class="row" style="justify-content:flex-start;gap:12px;margin-bottom:14px">${ptypeSeg()}</div>${ptypeNote()}
   <div class="box" style="margin-bottom:20px"><h3>${t("forEvents")}</h3><p class="muted small" style="margin:-4px 0 8px">${L() === "es" ? "Fuente" : "Source"}: ${useCom ? t("srcCom") : t("srcPros")}</p>
-    ${evRows ? `<div class="scroll"><table class="tbl evt"><tbody>${evRows}</tbody></table></div>` : `<p class="muted">${t("noRotation")}</p>`}</div>
+    ${evRows ? `<div class="scroll"><table class="tbl evt"><tbody>${evRows}</tbody></table></div><div class="morebar">${window.evtTot > (window.evtN || 6) ? `<button data-evtn="${(window.evtN || 6) + 6}">${t("seeMore", { n: Math.min(6, window.evtTot - (window.evtN || 6)) })}</button>` : ""}${(window.evtN || 6) > 6 ? `<button data-evtn="6">${t("seeLess")}</button>` : ""}</div>` : `<p class="muted">${t("noRotation")}</p>`}</div>
   <div class="metagrid">
     ${patchBox()}
     <div class="box"><h3>${t("trendTitle")}</h3>
