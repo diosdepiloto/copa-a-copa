@@ -98,7 +98,7 @@ function vPerfil() {
     <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
     <div class="box"><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
       <h3 style="margin-top:16px">${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div>
-  <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">
+  <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">${recordChips()}
     <span class="pchip">${t("level")} <b>${fmt(P.expLevel)}</b>${P.expPoints != null ? ` <small class="muted">${fmt(P.expPoints)} XP</small>` : ""}</span>
     ${P.fameTier ? `<span class="pchip">${t("fame")} <b>${esc(pretty(P.fameTier))}</b>${P.fame ? ` · ${fmt(P.fame)}` : ""}</span>` : ""}
     <span class="pchip">${t("brawlersMax")} <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
@@ -196,7 +196,7 @@ function summary(list) {
   const brs = [...group(list, b => b.br?.name)].sort((a, b) => b[1].length - a[1].length);
   return { n: list.length, wr: winPct(list), tc: avgTc(list), perDay: list.length / days, top4: solo.length ? Math.round(solo.filter(b => b.rank <= 4).length / solo.length * 100) : null, mode: modes[0]?.[0], br: brs[0]?.[0] };
 }
-const hbar = (label, p, val, n, pre = "") => { const h = /^<a class="blink" href="(#brawler-[^"]+)"/.exec(pre || ""); const few = typeof n === "number" && n < 5; return `<div class="hb${few ? " few" : ""}"${few ? ` title="${L() === "es" ? "Pocas partidas: tómalo con cautela" : "Few games: take it with caution"}"` : ""}><span class="l" title="${esc(label)}">${pre}${h ? `<a class="blink" href="${h[1]}">${esc(label)}</a>` : esc(label)}</span><div class="bar"><i class="${p >= 55 ? "hi" : p >= 45 ? "mid" : "lo"}" style="width:${Math.max(2, p)}%"></i></div><span class="v">${val}${n === "" || n == null ? "" : ` <small>· ${n}</small>`}</span></div>`; };
+const hbar = (label, p, val, n, pre = "") => { const h = /^<a class="blink" href="(#(?:brawler|pro)-[^"]+)"/.exec(pre || ""); const few = typeof n === "number" && n < 5; return `<div class="hb${few ? " few" : ""}"${few ? ` title="${L() === "es" ? "Pocas partidas: tómalo con cautela" : "Few games: take it with caution"}"` : ""}><span class="l" title="${esc(label)}">${pre}${h ? `<a class="blink" href="${h[1]}">${esc(label)}</a>` : esc(label)}</span><div class="bar"><i class="${p >= 55 ? "hi" : p >= 45 ? "mid" : "lo"}" style="width:${Math.max(2, p)}%"></i></div><span class="v">${val}${n === "" || n == null ? "" : ` <small>· ${n}</small>`}</span></div>`; };
 
 
 // ───────── enfrentamientos de la comunidad (brawler contra brawler) ─────────
@@ -265,6 +265,23 @@ function rivalTips(list, { gP, hard, avgW }) {
   return `<h4 style="margin:16px 0 6px">${ui("tip")} ${t("tipsT")}</h4><ul class="tipl">${tips.map(x => `<li><span class="ti">${x.i}</span><div><b>${x.h}</b><p>${x.b}</p></div></li>`).join("")}</ul>`;
 }
 
+function recordChips() {
+  const es = L() === "es", l = [...battles].filter(b => b.t).sort((a, b) => parseBT(a.t) - parseBT(b.t));
+  let best = 0, run = 0; for (const b of l) { if (isWin(b)) { run++; best = Math.max(best, run); } else if (b.result !== "draw") run = 0; }
+  const out = [];
+  if (best >= 3) out.push(`<span class="tag" title="${es ? "En tus partidas guardadas (hasta 60 días)" : "In your saved games (up to 60 days)"}">${es ? "Mejor racha de victorias" : "Best win streak"}: <b>${best}</b></span>`);
+  return out.join("");
+}
+function matesBox(sel) {
+  const es = L() === "es", me = "#" + String(cur() || "").replace("#", ""), m = new Map();
+  for (const b of sel) { const pl = b.pl || []; const mine = pl.find(p => p[0] === me); if (!mine || mine[5] == null) continue; const w = isWin(b) ? 1 : 0;
+    for (const p of pl) if (p[0] !== me && p[5] === mine[5] && !p[6]) { const x = m.get(p[0]) || { tag: p[0], name: p[1], n: 0, w: 0, br: new Map() }; x.n++; x.w += w; x.name = p[1]; x.br.set(p[2], (x.br.get(p[2]) || 0) + 1); m.set(p[0], x); } }
+  const l = [...m.values()].filter(x => x.n >= 2).sort((a, b) => b.n - a.n || b.w - a.w).slice(0, 8);
+  if (!l.length) return "";
+  return `<div class="box" style="margin-top:20px"><h3 class="ihead">${ui("mates", 22)} ${es ? "Con quién juegas" : "Who you play with"}</h3>
+    ${l.map(x => { const wr = Math.round(x.w / x.n * 100), fav = [...x.br].sort((a, b) => b[1] - a[1])[0]?.[0]; return hbar(clean(x.name), wr, wr + " %", x.n, `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${fav ? brImg({ name: fav }, 22) : ""}</a>`); }).join("")}
+    <p class="muted small">${es ? "Compañeros con los que has jugado 2 partidas o más (sin bots), tu % de victorias juntos y el brawler que más lleva." : "Teammates with 2+ games together (no bots), your win % together and their most played brawler."}</p></div>`;
+}
 function rivalsBox(sel) {
   const withLo = sel.filter(b => b.lo);
   MU();
@@ -446,6 +463,7 @@ function vAnalisis() {
     </tbody></table></div>
   </div>
   ${rivalsBox(sel)}
+  ${matesBox(sel)}
   ${favs().length ? `<div class="box" style="margin-top:20px"><h3>${t("compareTitle")}</h3>${cmp}</div>` : ""}
   <p class="muted small" style="margin-top:14px">⚠ ${L() === "es" ? "= menos de 5 partidas: tómalo con cautela." : "= fewer than 5 games: take it with caution."}</p>`;
 }
@@ -578,6 +596,15 @@ function vColeccion() {
   const th = (k, lbl, n = true) => `<th class="${n ? "n " : ""}sortable" aria-sort="${cs.k === k ? (cs.d > 0 ? "ascending" : "descending") : "none"}"><button data-csort="${k}">${lbl}${cs.k === k ? (cs.d > 0 ? " ▲" : " ▼") : ""}</button></th>`;
   const coll = my.coll || DEFAULT_COLL;
   const tick = (a, b) => `<span class="${a >= b ? "up" : ""}">${a}/${b}</span>`;
+  // Coste para tenerlo todo al máximo (precios oficiales; no cuenta lo que ya tengas guardado ni equipamientos)
+  const LV_PP = [0, 20, 30, 50, 80, 130, 210, 340, 550, 890, 1440], LV_C = [0, 20, 35, 75, 140, 290, 480, 800, 1250, 1875, 2800];
+  let cPP = 0, cC = 0, cG = 0, cS = 0, cH = 0;
+  for (const b of mine) { for (let l = Math.max(1, b.power || 1); l < 11; l++) { cPP += LV_PP[l]; cC += LV_C[l]; } const c = byIdC.get(b.id) || {}; cG += Math.max(0, (c.gadgets?.length ?? 2) - (b.gadgets?.length ?? 0)); cS += Math.max(0, (c.starPowers?.length ?? 2) - (b.starPowers?.length ?? 0)); if (hcKnown) cH += Math.max(0, (c.hyperCharges?.length ?? 1) - (b.hyperCharges?.length ?? 0)); }
+  const cAll = cC + cG * 1000 + cS * 2000 + cH * 5000, es0 = L() === "es";
+  const maxBox = hasItems ? `<div class="box" style="margin-top:20px"><h3>${es0 ? "Para tenerlo todo al máximo" : "To max everything"}</h3>
+    ${cAll ? `<div class="stats maxc"><div class="st hl"><b>${fmt(cAll)}</b><span>${es0 ? "monedas" : "coins"}</span></div><div class="st"><b>${fmt(cPP)}</b><span>${es0 ? "puntos de energía" : "power points"}</span></div></div>
+    <div class="pchips" style="margin-top:10px">${cC ? `<span class="tag">${es0 ? "Niveles" : "Levels"}: ${fmt(cC)} ${es0 ? "monedas" : "coins"}</span>` : ""}${cG ? `<span class="tag">${cG} gadgets × 1.000</span>` : ""}${cS ? `<span class="tag">${cS} ${es0 ? "estelares" : "star powers"} × 2.000</span>` : ""}${cH ? `<span class="tag">${cH} ${es0 ? "hipercargas" : "hypercharges"} × 5.000</span>` : ""}</div>
+    <p class="muted small">${es0 ? "Con tus brawlers actuales y los precios oficiales de mejora. No cuenta los puntos que ya tengas guardados (el juego no los comparte), ni equipamientos, buffies o brawlers que te faltan." : "With your current brawlers and official upgrade prices. Doesn't count points you already have saved, gears, buffies or missing brawlers."}</p>` : `<p class="okmsg">${es0 ? "¡Lo tienes todo al máximo!" : "Everything is maxed!"}</p>`}</div>` : "";
   return `<h2>${t("tabs.coleccion")}</h2>
   <div class="cols">
     <div class="box"><h3>${t("progress")}</h3>
@@ -591,6 +618,7 @@ function vColeccion() {
       <p class="muted small" style="margin-top:10px">${L() === "es" ? "Costes oficiales de las notas de versión de agosto de 2026." : "Official costs from the August 2026 release notes."}</p>` : `<p class="okmsg">${t("allBrawlers")}</p>`}
     </div>
   </div>
+  ${maxBox}
   ${hasItems ? `<div class="box" style="margin-top:20px"><div class="row"><h3 style="margin:0">${t("pending")}</h3><button class="chip" id="collAll" aria-pressed="${!!settings.collAll}">${t("showAll")}</button></div>
     <p class="muted small">${t("sortHint")}</p><table class="tbl stack colltbl"><thead><tr>${th("name", t("brawler"), false)}${th("tr", t("trophies"))}${th("power", t("power"))}${th("g", t("gadgetsS"))}${th("s", t("starS"))}${hcKnown ? th("h", t("hyperS")) : ""}${th("gr", t("gearsS"))}${mine.some(b => b.buffies) ? th("buf", t("buffiesS")) : ""}${th("miss", t("missingS"))}</tr></thead><tbody>
     ${inc.slice(0, settings.collMore ? 200 : 15).map(x => `<tr><td>${brLink(x.b, `<span class="cell-i">${brImg(x.b, 26)}<b>${esc(x.b.nice)}</b></span>`)}</td><td class="n">${fmt(x.b.trophies)}</td><td class="n">${tick(x.b.power, 11)}</td><td class="n">${tick(x.g, x.gT)}</td><td class="n">${tick(x.s, x.sT)}</td>${hcKnown ? `<td class="n">${tick(x.h, x.hT)}</td>` : ""}<td class="n">${x.gr}</td>${x.b.buffies ? `<td class="n">${["g", "s", "h"].map(k => x.b.buffies[k] ? `<span class="up">${k.toUpperCase()}</span>` : `<span class="muted">·</span>`).join(" ")}</td>` : ""}<td class="n"><b>${x.miss}</b></td></tr>`).join("") || `<tr><td colspan="9">${t("allDone")}</td></tr>`}

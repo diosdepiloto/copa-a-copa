@@ -1,15 +1,15 @@
 // Copa a Copa · main.js: navegación, acciones, datos en directo y arranque
 // Los archivos se cargan en orden (ver index.html) y comparten el ámbito global.
 // ───────── subpestañas ─────────
-const GROUPS = { mapas: ["mapas", "mapasall"], mapasall: ["mapas", "mapasall"], perfil: ["perfil", "historial"], historial: ["perfil", "historial"], brawlers: ["brawlers", "metas", "coleccion"], metas: ["brawlers", "metas", "coleccion"], coleccion: ["brawlers", "metas", "coleccion"], meta: ["meta", "guias"], guias: ["meta", "guias"] };
+const GROUPS = { mapas: ["mapas", "mapasall"], mapasall: ["mapas", "mapasall"], perfil: ["perfil", "historial"], historial: ["perfil", "historial"], brawlers: ["brawlers", "versus", "metas", "coleccion"], versus: ["brawlers", "versus", "metas", "coleccion"], metas: ["brawlers", "versus", "metas", "coleccion"], coleccion: ["brawlers", "versus", "metas", "coleccion"], meta: ["meta", "guias"], guias: ["meta", "guias"] };
 const subnav = v => GROUPS[v] ? `<nav class="subnav">${GROUPS[v].map(k => `<a href="#${k}" aria-current="${k === v ? "page" : "false"}">${t("sub." + k)}</a>`).join("")}</nav>` : "";
 
 // ───────── render y navegación ─────────
-const VIEWS = { hoy: vHoy, perfil: vPerfil, metas: vMetas, brawlers: vBrawlers, analisis: vAnalisis, club: vClub, coleccion: vColeccion, pros: vPros, meta: vMeta, guias: vGuias, historial: vHistorial2, ajustes: vAjustes, mapas: vMapas, brawler: vBrawler, map: vMap, legal: vLegal, pro: vPro, mapasall: vMapasAll, partida: vPartida };
+const VIEWS = { hoy: vHoy, perfil: vPerfil, metas: vMetas, brawlers: vBrawlers, analisis: vAnalisis, club: vClub, coleccion: vColeccion, pros: vPros, meta: vMeta, guias: vGuias, historial: vHistorial2, ajustes: vAjustes, mapas: vMapas, brawler: vBrawler, map: vMap, legal: vLegal, pro: vPro, mapasall: vMapasAll, partida: vPartida, versus: vVersus };
 const TABS = ["hoy", "perfil", "brawlers", "analisis", "meta", "mapas", "club", "pros"];
-const PARENT = { metas: "brawlers", partida: "perfil", historial: "perfil", coleccion: "brawlers", guias: "meta", brawler: "brawlers", map: "mapas", mapasall: "mapas", pro: "pros" };
+const PARENT = { versus: "brawlers", metas: "brawlers", partida: "perfil", historial: "perfil", coleccion: "brawlers", guias: "meta", brawler: "brawlers", map: "mapas", mapasall: "mapas", pro: "pros" };
 const BNAV = ["hoy", "brawlers", "analisis", "perfil"];
-function route() { const v = (location.hash || "#hoy").slice(1); const m = v.match(/^brawler-(\d+)$/); if (m) { selBr = m[1]; return "brawler"; } const mp = v.match(/^map-(\d+)$/); if (mp) { selMap = mp[1]; return "map"; } const cm = v.match(/^club-([0-9A-Z]+)$/i); if (cm) { selClub = cm[1].toUpperCase(); selClubOf = null; return "club"; } const co = v.match(/^clubof-([0-9A-Z]+)$/i); if (co) { selClubOf = co[1].toUpperCase(); selClub = null; return "club"; } const bm = v.match(/^partida-(.+)$/); if (bm) { selGame = decodeURIComponent(bm[1]); return "partida"; } const gm = v.match(/^guia-([a-z0-9-]+)$/); if (gm) { selGuide = gm[1]; return "guias"; } const pm = v.match(/^pro-([0-9A-Z]+)$/i); if (pm) { selPro = pm[1].toUpperCase(); return "pro"; } if (v === "club") { selClub = null; selClubOf = null; } return VIEWS[v] ? v : "hoy"; }
+function route() { const v = (location.hash || "#hoy").slice(1); const m = v.match(/^brawler-(\d+)$/); if (m) { selBr = m[1]; return "brawler"; } const mp = v.match(/^map-(\d+)$/); if (mp) { selMap = mp[1]; return "map"; } const cm = v.match(/^club-([0-9A-Z]+)$/i); if (cm) { selClub = cm[1].toUpperCase(); selClubOf = null; return "club"; } const co = v.match(/^clubof-([0-9A-Z]+)$/i); if (co) { selClubOf = co[1].toUpperCase(); selClub = null; return "club"; } const bm = v.match(/^partida-(.+)$/); if (bm) { selGame = decodeURIComponent(bm[1]); return "partida"; } const gm = v.match(/^guia-([a-z0-9-]+)$/); if (gm) { selGuide = gm[1]; return "guias"; } const vm = v.match(/^versus(?:-(\d+)-(\d+))?$/); if (vm) { if (vm[1]) { settings.vsA = vm[1]; settings.vsB = vm[2]; } return "versus"; } const pm = v.match(/^pro-([0-9A-Z]+)$/i); if (pm) { selPro = pm[1].toUpperCase(); return "pro"; } if (v === "club") { selClub = null; selClubOf = null; } return VIEWS[v] ? v : "hoy"; }
 function paintChrome() {
   document.documentElement.lang = L();
   $("brandName").textContent = t("appName"); document.title = t("appName");
@@ -67,6 +67,8 @@ document.addEventListener("click", e => {
   if (d.f) { filter = d.f; render(); return; }
   if (d.fol) { const f = new Set(favs()); const on = f.has(d.fol); on ? f.delete(d.fol) : f.add(d.fol); settings.follow = [...f]; settings.favNames = { ...(settings.favNames || {}), [d.fol]: d.fname || favName(d.fol) }; saveSettings(); toast((on ? "☆ " : "★ ") + t(on ? "favRemoved" : "favAdded", { n: d.fname || favName(d.fol) }), on ? "" : "ok"); render(); return; }
   if (d.scope) { settings.rkScope = d.scope; saveSettings(); render(); return; }
+  if (d.vsswap != null) { [settings.vsA, settings.vsB] = [settings.vsB, settings.vsA]; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; return; }
+  if (d.vsty) { settings.vsTy = d.vsty; saveSettings(); render(); return; }
   if (d.livelang) { settings.liveLang = d.livelang; window.liveN = 4; saveSettings(); render(); return; }
   if (d.livepf) { settings.livePf = d.livepf; window.liveN = 4; saveSettings(); render(); return; }
   if (d.liven) { window.liveN = +d.liven; render(); return; }
@@ -146,6 +148,7 @@ document.addEventListener("change", e => {
   else if (el.id === "cmpSel") { cmpTag = el.value; render(); }
   else if (el.id === "cmpBr" || el.id === "cmpMode" || el.id === "cmpMap") { const f = { ...(settings.cmpF || {}) }; f[{ cmpBr: "br", cmpMode: "mode", cmpMap: "map" }[el.id]] = el.value || null; if (el.id === "cmpMode") f.map = null; settings.cmpF = f; saveSettings(); render(); }
   else if (el.id === "clubSort") { settings.clubSort = el.value; saveSettings(); render(); }
+  else if (el.id === "vsA" || el.id === "vsB") { settings[el.id] = el.value; saveSettings(); location.hash = "#versus-" + settings.vsA + "-" + settings.vsB; }
   else if (el.id === "rkBr") { settings.rkBr = el.value; saveSettings(); render(); }
   else if (el.id === "proMode") { settings.proMode = el.value; saveSettings(); render(); }
   else if (d.ch != null || d.ct != null) { const c = (my.coll || DEFAULT_COLL).map(x => ({ ...x })), i = +(d.ch ?? d.ct), v = Math.max(0, Math.round(+el.value || 0)); if (d.ch != null) c[i].have = v; else c[i].total = v; my.coll = c; saveMy(); render(); }

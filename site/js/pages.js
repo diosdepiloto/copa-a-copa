@@ -601,3 +601,48 @@ async function doInstall() {
   const box = $("sharebox"); box.hidden = false;
   box.innerHTML = `<div class="sharein"><h3>${t("installTitle")}</h3><p>${isIOS() ? t("installIOS") : t("installOther")}</p><div class="row" style="justify-content:flex-end"><button id="closeShare">${t("close")}</button></div></div>`;
 }
+
+// ───────── vista: Cara a cara (#versus-A-B) ─────────
+function vVersus() {
+  const es = L() === "es", cat = (D.cat || []).filter(b => b.name).sort((a, b) => pretty(a.name).localeCompare(pretty(b.name)));
+  if (!cat.length) return loadingBox();
+  MU(); const W = got("wiki", "data/wiki.json", { b: {} }) || { b: {} };
+  const mineTop = [...brawlers()].sort((a, b) => b.trophies - a.trophies);
+  const idOk = id => cat.some(b => String(b.id) === String(id));
+  const A = cat.find(b => String(b.id) === String(idOk(settings.vsA) ? settings.vsA : mineTop[0]?.id || cat[0].id));
+  const B = cat.find(b => String(b.id) === String(idOk(settings.vsB) ? settings.vsB : mineTop[1]?.id || cat[1].id));
+  const ty = settings.vsTy || "all";
+  const sel = (id, cur) => `<select id="${id}" aria-label="Brawler">${cat.map(b => `<option value="${b.id}" ${b.id === cur.id ? "selected" : ""}>${esc(pretty(b.name))}</option>`).join("")}</select>`;
+  const m = muWr(A.name, B.name, ty), m2 = muWr(B.name, A.name, ty);
+  const n = m?.n || 0, wa = m ? m.wr : null;
+  const head = br => `<a class="vshead" href="#brawler-${br.id}">${brImg(br, 72)}<b>${esc(pretty(br.name))}</b></a>`;
+  const bar = wa != null ? `<div class="vsbar"><i style="width:${wa}%"></i><span class="l">${fmt1(wa)} %</span><span class="r">${fmt1(100 - wa)} %</span></div>
+    <p class="muted small" style="text-align:center">${es ? `${fmt(n)} partidas de la comunidad entre los dos (últimos días)` : `${fmt(n)} community games between them (recent days)`}${n < 60 ? (es ? " · pocas partidas, tómalo con cautela" : " · few games, take with care") : ""}</p>` : `<p class="muted" style="text-align:center">${es ? "Todavía no hay partidas suficientes entre estos dos." : "Not enough games between these two yet."}</p>`;
+  const verdict = wa == null ? "" : Math.abs(wa - 50) < 2 ? (es ? "Duelo igualado" : "Even matchup") : `${es ? "Gana" : "Favours"} <b>${esc(pretty((wa > 50 ? A : B).name))}</b>`;
+  // ficha lado a lado (valores a nivel 1 de la wiki)
+  const SA = W.b?.[UP(A.name)]?.stats || {}, SB = W.b?.[UP(B.name)]?.stats || {};
+  const fN = x => Number.isInteger(x) ? fmt(x) : fmt1(x);
+  const num = v => { const x = String(v || "").split(" · ")[0].replace(/,/g, "").match(/[0-9]+(\.[0-9]+)?/); return x ? parseFloat(x[0]) : null; };
+  const rows = [["Health", es ? "Vida" : "Health", 1], ["Attack", es ? "Daño del ataque" : "Attack damage", 1], ["AttackRange", es ? "Alcance" : "Range", 1], ["Reload", es ? "Recarga (s)" : "Reload (s)", -1], ["MovementSpeed", es ? "Velocidad" : "Speed", 1], ["Super", es ? "Daño del súper" : "Super damage", 1]]
+    .map(([k, l, dir]) => { const a = num(SA[k]), b = num(SB[k]); if (a == null && b == null) return ""; const best = a != null && b != null && a !== b ? ((a > b) === (dir > 0) ? "a" : "b") : ""; const bl = k === "Attack" ? x => x.AttackBullets ? ` ×${num(x.AttackBullets)}` : "" : () => ""; return `<tr><td class="n ${best === "a" ? "up" : ""}">${a != null ? fN(a) + bl(SA) : "—"}</td><th>${l}</th><td class="${best === "b" ? "up" : ""}">${b != null ? fN(b) + bl(SB) : "—"}</td></tr>`; }).join("");
+  const du = duelOf(A.name, B.name);
+  const duel = du ? `<p class="vsduel">${es ? `${esc(pretty(A.name))} necesita <b>${du.k}</b> ataques para eliminar a ${esc(pretty(B.name))}; ${esc(pretty(B.name))} necesita <b>${du.d}</b>.` : `${esc(pretty(A.name))} needs <b>${du.k}</b> attacks to take out ${esc(pretty(B.name))}; ${esc(pretty(B.name))} needs <b>${du.d}</b>.`}</p>` : "";
+  // tu récord
+  const rec = (x, y) => { const l = battles.filter(b => b.br?.name === x.name && (b.op || []).some(o => o[0] === y.name) && (ty === "all" || (ty === "ranked" ? b.type === "soloRanked" : b.type !== "soloRanked"))); return { n: l.length, w: l.filter(isWin).length }; };
+  const r1 = rec(A, B), r2 = rec(B, A);
+  const recTxt = (r, x, y) => r.n ? `${es ? "Con" : "With"} <b>${esc(pretty(x.name))}</b> ${es ? "contra" : "vs"} ${esc(pretty(y.name))}: <b>${r.w}–${r.n - r.w}</b> (${Math.round(r.w / r.n * 100)} %)` : `${es ? "Aún no has jugado con" : "You haven't played"} ${esc(pretty(x.name))} ${es ? "contra" : "vs"} ${esc(pretty(y.name))}.`;
+  const seg = `<div class="seg">${[["all", es ? "Todas" : "All"], ["trophy", es ? "Copas" : "Trophies"], ["ranked", es ? "Clasificatoria" : "Ranked"]].map(([k, l]) => `<button class="chip" data-vsty="${k}" aria-pressed="${ty === k}">${l}</button>`).join("")}</div>`;
+  return `<h2>${es ? "Cara a cara" : "Head to head"}</h2>
+  <div class="box vsbox">
+    <div class="vspick">${sel("vsA", A)}<button class="chip" data-vsswap="1" aria-label="${es ? "Intercambiar" : "Swap"}">⇄</button>${sel("vsB", B)}</div>
+    <div class="row" style="justify-content:center;margin:8px 0">${seg}</div>
+    <div class="vstop">${head(A)}<div class="vsmid">${verdict ? `<p class="vsver">${verdict}</p>` : ""}</div>${head(B)}</div>
+    ${bar}
+  </div>
+  <div class="cols" style="margin-top:20px">
+    <div class="box"><h3>${es ? "Ficha lado a lado" : "Side by side"}</h3>${rows ? `<table class="tbl vstbl"><tbody>${rows}</tbody></table>` : `<p class="muted">—</p>`}${duel}<p class="muted small">${es ? "Valores a nivel 1 según la Brawl Stars Wiki; en verde, el que sale mejor." : "Level 1 values from the Brawl Stars Wiki; better value in green."}</p></div>
+    <div class="box"><h3>${es ? "Tu récord" : "Your record"}</h3><p>${recTxt(r1, A, B)}</p><p>${recTxt(r2, B, A)}</p><p class="muted small">${es ? "Con tus partidas guardadas (hasta 60 días)." : "From your saved games (up to 60 days)."}</p>
+      <p class="small"><a href="#brawler-${A.id}">${es ? "Counters de" : "Counters of"} ${esc(pretty(A.name))} →</a><br><a href="#brawler-${B.id}">${es ? "Counters de" : "Counters of"} ${esc(pretty(B.name))} →</a></p></div>
+  </div>
+  <p class="muted small" style="margin-top:12px">${es ? `El % sale de partidas reales de la comunidad en las que se enfrentaron los dos (de ${m2 ? "ambos lados" : "un lado"}), ajustado hacia el 50 % cuando hay pocas.` : "The % comes from real community games where they faced each other, adjusted toward 50% when there are few."}</p>`;
+}
