@@ -74,7 +74,8 @@ function streamsBox() {
   const nk = x => String(x || "").split("|").pop().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
   const known = new Map();
   for (const p of [...(D.rkE?.top || []), ...(D.proSum?.pros || []), ...(D.rkG || [])]) { const k = nk(p.name); if (k.length >= 4 && !known.has(k)) known.set(k, { tag: p.tag, name: p.name, rk: p.rn ? { name: p.rn, rank: p.rk, elo: p.elo } : p.rk || null }); }
-  const proOf = x => { const m = mine.get(x.ch); if (m?.tag) return { tag: m.tag, name: m.name }; return known.get(nk(x.ch)) || known.get(nk(x.name)) || null; };
+  const KP = window.CONTENT?.knownPros || [];
+  const proOf = x => { const m = mine.get(x.ch); if (m?.tag) return { tag: m.tag, name: m.name }; const kp = KP.find(k => (x.p === "tw" && k.tw && k.tw.toLowerCase() === String(x.ch).toLowerCase()) || (x.p === "yt" && k.yt && nk(k.yt) === nk(x.name))); if (kp) return { tag: kp.tag, name: kp.name, team: kp.team }; return known.get(nk(x.ch)) || known.get(nk(x.name)) || null; };
   const official = x => /^brawl\s*stars/i.test(x.name || "") || /^brawlstars/i.test(x.ch || "");
   let all = [...(tw || []), ...yt];
   const pri = x => (proOf(x) ? 4e9 : 0) + (mine.has(x.ch) ? 2e9 : 0) + (official(x) ? 1e9 : 0) + (x.v || 0);
@@ -85,7 +86,7 @@ function streamsBox() {
     const lv = pro && PRO_LIVE[pro.tag], rk = lv?.ranked || pro?.rk;
     return `<div class="lcard${pro ? " pro" : ""}"><a class="lth" href="${esc(url)}" target="_blank" rel="noopener">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">LIVE</span><span class="lview" title="${es ? "espectadores" : "viewers"}">${VIEW_ICO}${fmt(x.v || 0)}</span></a>
       <span class="lmeta"><a class="blink" href="${esc(url)}" target="_blank" rel="noopener"><b>${esc(x.name || x.ch)}</b></a><span class="lp ${x.p}">${x.p === "tw" ? "Twitch" : "YouTube"}</span>${official(x) ? `<span class="lp off">${es ? "Oficial" : "Official"}</span>` : ""}${m && !pro ? `<span class="lp fav">${es ? "Tu lista" : "Your list"}</span>` : ""}</span>
-      ${pro ? `<small class="lpro"><a class="blink" href="#pro-${esc(String(pro.tag).replace("#", ""))}"><b>Pro</b></a>${rk?.name ? `<span class="prk">${leagueImg(rk, 18)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${lv?.last ? proLastHtml(lv.last) : ""}</small>` : ""}
+      ${pro ? `<small class="lpro"><a class="blink" href="#pro-${esc(String(pro.tag).replace("#", ""))}"><b>Pro${pro.team ? " · " + esc(pro.team) : ""}</b></a>${rk?.name ? `<span class="prk">${leagueImg(rk, 18)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${lv?.last ? proLastHtml(lv.last) : ""}</small>` : ""}
       <small class="ltit" title="${esc(x.title || "")}">${esc(x.title || "")}</small><small class="muted">${x.lang ? esc(x.lang.toUpperCase()) + " · " : ""}${since(x.since)}</small></div>`; };
   const chipSet = (key, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
   const row = s => { const l = LIVE[s.ch], on = isLive(s.ch); return `<li class="${on ? "live" : ""}"><a href="https://www.twitch.tv/${esc(s.ch)}" target="_blank" rel="noopener"><span class="dot ${on ? "on" : ""}"></span><b>${esc(s.name || s.ch)}</b>${s.lang ? ` <span class="tag">${esc(s.lang.toUpperCase())}</span>` : ""}</a>

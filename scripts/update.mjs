@@ -530,6 +530,8 @@ async function updateElo(cfg) {
   const brk = await readJSON(join(DATA, "rankings", "brawlers.json"), { b: {}, c: {} });
   for (const l of [...Object.values(brk.b || {}), ...Object.values(brk.c || {})]) more.push(...l);
   for (const p of more) { const tag = normTag(p.tag); if (tag && !P[tag]) P[tag] = { n: p.name, at: 0 }; }
+  // pros conocidos de site/content.js (siempre dentro del seguimiento)
+  try { const ct = await readFile(join(ROOT, "site", "content.js"), "utf8"); const blk = ct.split("knownPros")[1]?.split("];")[0] || ""; for (const m of blk.matchAll(/tag:\s*"#([0-9A-Z]+)"/g)) if (!P[m[1]]) P[m[1]] = { n: null, at: 0 }; } catch {}
   try { for (const f of await readdir(join(DATA, "pros"))) { const tag = f.replace(".json", ""); if (/^[0-9A-Z]+$/.test(tag) && !P[tag]) P[tag] = { n: null, at: 0 }; } } catch {}
   const per = cfg.eloPerRun || 60;
   const todo = Object.entries(P).filter(([, v]) => Date.now() - (v.at || 0) > 3 * 3600e3).sort((a, b) => (a[1].at || 0) - (b[1].at || 0) || (b[1].e || 0) - (a[1].e || 0)).slice(0, per);

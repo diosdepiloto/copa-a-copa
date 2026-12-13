@@ -256,6 +256,17 @@ window.CONTENT.streams = [
   { ch: "naruxforall", name: "NaruxForAll", lang: "es" }
 ];
 
+// Pros conocidos: cuenta del juego verificada (nombre con el prefijo de su equipo y alto elo) y sus canales si los tienen.
+// Sirve para reconocerlos en los directos y marcarlos en el Top elo.
+window.CONTENT.knownPros = [
+  { tag: "#9RVPL0Q0P", name: "Arthur", team: "BIG", yt: "ArthurBS" },
+  { tag: "#Q22ULY9JY", name: "Marco", team: "TH" },
+  { tag: "#V89Y2GP0", name: "BosS", team: "HMBLE" },
+  { tag: "#CJV2PJ0R", name: "Yoshi825", team: "SK Gaming" },
+  { tag: "#P0PULRC", name: "Trebor", tw: "trebor" },
+  { tag: "#PUL8UC02C", name: "Ivanoz7", tw: "ivanoz7_" }
+];
+
 window.CONTENT.patch = {
   date: "2026-11-11",
   name: { es: "Parche de equilibrio · 11 nov 2026", en: "Balance patch · Nov 11, 2026" },
