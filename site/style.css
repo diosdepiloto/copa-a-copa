@@ -887,3 +887,11 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .vstop>.vshead:last-child{direction:rtl}.vstop>.vshead:last-child b{direction:ltr}
 .vsbar{height:26px;margin:4px 0}.vsbar span{font-size:13px}.vsbox p.small{margin:4px 0 0}
 .vshead{justify-content:start;justify-self:start}.vstop>.vshead:last-child{justify-self:end}
+/* v87 cara a cara compacto */
+.vsbox{display:grid;gap:10px;justify-items:center}
+.vsrow{display:grid;grid-template-columns:auto minmax(0,220px) auto minmax(0,220px) auto;align-items:center;gap:10px;width:100%;max-width:720px}
+.vsrow select{width:100%;max-width:none}.vsrow img{width:56px!important;height:56px!important;border-radius:12px}
+.vsmidw{width:100%;max-width:720px}.vsmidw .vsver{text-align:center;margin:0 0 4px;font-size:14px}.vsmidw .vsbar{margin:0}.vsmidw p.small{text-align:center;margin:4px 0 0}
+.vsfoot{display:flex;justify-content:center}
+@media(max-width:600px){.vsrow{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px}.vsrow img{width:40px!important;height:40px!important}.vsrow select{font-size:13px;padding-left:8px;padding-right:22px}}
+.vsrow>a{display:block;line-height:0}@media(max-width:600px){.vsrow{gap:4px}.vsrow img{width:34px!important;height:34px!important}.vsrow .chip{padding:6px 8px}.vsrow select{padding-left:6px;padding-right:18px;background-position:right 4px center}}

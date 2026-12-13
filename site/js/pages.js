@@ -635,10 +635,9 @@ function vVersus() {
   const seg = `<div class="seg">${[["all", es ? "Todas" : "All"], ["trophy", es ? "Copas" : "Trophies"], ["ranked", es ? "Clasificatoria" : "Ranked"]].map(([k, l]) => `<button class="chip" data-vsty="${k}" aria-pressed="${ty === k}">${l}</button>`).join("")}</div>`;
   return `<h2>${es ? "Cara a cara" : "Head to head"}</h2>
   <div class="box vsbox">
-    <div class="vspick">${sel("vsA", A)}<button class="chip" data-vsswap="1" aria-label="${es ? "Intercambiar" : "Swap"}">⇄</button>${sel("vsB", B)}</div>
-    <div class="row" style="justify-content:center;margin:8px 0">${seg}</div>
-    <div class="vstop">${head(A)}<div class="vsmid">${verdict ? `<p class="vsver">${verdict}</p>` : ""}</div>${head(B)}</div>
-    ${bar}
+    <div class="vsrow">${brLink(A, brImg(A, 56))}${sel("vsA", A)}<button class="chip" data-vsswap="1" aria-label="${es ? "Intercambiar" : "Swap"}" title="${es ? "Intercambiar" : "Swap"}">⇄</button>${sel("vsB", B)}${brLink(B, brImg(B, 56))}</div>
+    <div class="vsmidw">${verdict ? `<p class="vsver">${verdict}</p>` : ""}${bar}</div>
+    <div class="vsfoot">${seg}</div>
   </div>
   <div class="cols" style="margin-top:20px">
     <div class="box"><h3>${es ? "Ficha lado a lado" : "Side by side"}</h3>${rows ? `<table class="tbl vstbl"><tbody>${rows}</tbody></table>` : `<p class="muted">—</p>`}${duel}<p class="muted small">${es ? "Valores a nivel 1 según la Brawl Stars Wiki; en verde, el que sale mejor." : "Level 1 values from the Brawl Stars Wiki; better value in green."}</p></div>
