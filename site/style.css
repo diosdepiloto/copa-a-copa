@@ -813,3 +813,13 @@ td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:
 .mtr{display:none}
 @media(max-width:600px){.ntr{display:none}.mtr{display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-weight:800;color:var(--y)}}
 .plast .plink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+/* v74 */
+.mapc-img{position:relative}
+.mapc-img .mov{position:absolute;left:10px;top:10px;box-shadow:0 2px 8px #0008}
+.mtime{position:absolute;right:10px;top:10px;background:#000b;color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.mhead{gap:10px}.mhead b{font-size:18px}
+.mapc-top{gap:6px}
+.cstats .st:nth-child(2),.cstats .st:nth-child(3){text-align:center;align-content:center;justify-items:center}
+.pcols .kv{padding:6px 0}.pcols .box h3{margin-bottom:6px}
+.plast{display:block!important}.plast .plink{display:inline!important}.plast i,.plast img{display:inline-block;vertical-align:-3px;margin-right:4px}.plast .ptx{display:inline}.pmates{display:inline;margin-left:4px}
+.stk2{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.stk2 h3{margin-top:0}@media(max-width:420px){.stk2{grid-template-columns:1fr}.stk2>div+div h3{margin-top:14px}}

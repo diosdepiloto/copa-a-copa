@@ -344,10 +344,9 @@ function vMapas() {
   const played = new Set(todayBattles().map(b => String(b.ev?.id)));
   return `<h2>${t("tabs.mapas")}</h2><p class="sub">${t("mapsIntro", { n: act.length })}</p>
   ${act.length ? `<div class="mapg">${act.map(r => { const pk = mapPicks(r); return `<a class="mapc" href="#map-${esc(r.ev.id)}" style="--mc:${esc(modeMeta(r.ev.mode)?.color || "#ffc21a")}">
-    <div class="mapc-img">${mapImg(r.ev.id)}</div>
-    <div class="mapc-b"><div class="bn">${modeIcon(r.ev.mode, 30)}<div><b>${esc(mapNm(r.ev.map || ""))}</b><small class="muted">${esc(modeName(r.ev.mode))} · ${esc(timeLeft(r))}</small></div></div>
-    <div class="mapc-top">${pk.list.slice(0, 4).map(x => `<span data-brgo="${esc(brId(x) ?? "")}" title="${esc(pretty(x.name))}">${brImg(x, 30)}</span>`).join("")}</div>
-    <span class="pill ${played.has(String(r.ev.id)) ? "si" : "no"}">${played.has(String(r.ev.id)) ? t("playedToday") : t("notPlayed")}</span></div></a>`; }).join("")}</div>` : `<div class="empty">${t("noRotation")}</div>`}`;
+    <div class="mapc-img">${mapImg(r.ev.id)}<span class="pill mov ${played.has(String(r.ev.id)) ? "si" : "no"}">${played.has(String(r.ev.id)) ? t("playedToday") : t("notPlayed")}</span><span class="mtime">${esc(timeLeft(r))}</span></div>
+    <div class="mapc-b"><div class="bn mhead">${modeIcon(r.ev.mode, 42)}<div><b>${esc(mapNm(r.ev.map || ""))}</b><small class="muted">${esc(modeName(r.ev.mode))}</small></div></div>
+    ${pk.list.length ? `<div class="mapc-top">${pk.list.slice(0, 5).map(x => `<span data-brgo="${esc(brId(x) ?? "")}" title="${esc(pretty(x.name))}">${brImg(x, 34)}</span>`).join("")}</div>` : ""}</div></a>`; }).join("")}</div>` : `<div class="empty">${t("noRotation")}</div>`}`;
 }
 let selMap = null;
 function tagTeamInfo(st) {

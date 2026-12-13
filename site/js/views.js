@@ -96,8 +96,8 @@ function vPerfil() {
     </div>
     <div class="stack">
     <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
-    <div class="box"><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
-      <h3 style="margin-top:16px">${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div>
+    <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
+</div><div><h3>${t("streaksMax")}</h3>${streakMax.length ? streakMax.map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.maxStreak)).join("") : `<p class="muted">—</p>`}</div></div></div>
   <div class="box"><h3>${t("moreData")}</h3><div class="pchips mdata">${recordChips()}
     <span class="pchip">${t("level")} <b>${fmt(P.expLevel)}</b>${P.expPoints != null ? ` <small class="muted">${fmt(P.expPoints)} XP</small>` : ""}</span>
     ${P.fameTier ? `<span class="pchip">${t("fame")} <b>${esc(pretty(P.fameTier))}</b>${P.fame ? ` · ${fmt(P.fame)}` : ""}</span>` : ""}
@@ -269,7 +269,7 @@ function recordChips() {
   const es = L() === "es", l = [...battles].filter(b => b.t).sort((a, b) => parseBT(a.t) - parseBT(b.t));
   let best = 0, run = 0; for (const b of l) { if (isWin(b)) { run++; best = Math.max(best, run); } else if (b.result !== "draw") run = 0; }
   const out = [];
-  if (best >= 3) out.push(`<span class="tag" title="${es ? "En tus partidas guardadas (hasta 60 días)" : "In your saved games (up to 60 days)"}">${es ? "Mejor racha de victorias" : "Best win streak"}: <b>${best}</b></span>`);
+  if (best >= 3) out.push(`<span class="pchip" title="${es ? "En tus partidas guardadas (hasta 60 días)" : "In your saved games (up to 60 days)"}">${es ? "Mejor racha de victorias" : "Best win streak"} <b>${best}</b></span>`);
   return out.join("");
 }
 function matesBox(sel) {
