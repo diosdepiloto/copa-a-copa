@@ -800,7 +800,7 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .plast{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:2px}.plast .plink{overflow:visible}.plast .plink span{overflow:visible;text-overflow:clip}
 .pmates{overflow:visible}
 @media(max-width:600px){.pmates{display:inline}}
-.evrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.evrow2{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
 .evthumb.tall{width:54px;height:76px;border-radius:10px;overflow:hidden}.evthumb.tall img{object-position:center}
 .evinfo{display:grid;gap:6px;min-width:0}.evinfo .picks{flex-wrap:wrap;overflow:visible;padding:0}
 .evt tr{display:block!important;width:100%}.evt td{display:block!important;width:100%}
@@ -860,3 +860,8 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 .stkbox{display:flex;flex-direction:column}.stk2{flex:1}.stk2>div{display:flex;flex-direction:column}.stk2>div>.kv{flex:1}
 .mdbox{display:flex;flex-direction:column;padding:18px 20px}.mdbox .vlist{flex:1;display:flex;flex-direction:column}.mdbox .vlist .pchip{flex:1;padding:8px 0}
 .hcols{align-items:stretch}.hcols>.box{display:flex;flex-direction:column}.hcols .hfill{margin-top:auto;padding-top:12px}.hcols .morebar{margin-top:auto}
+
+/* v82 */
+.hoycols{align-items:stretch}.hoycols>.box,.hoycols>div>.box{display:flex;flex-direction:column;height:100%}.hoycols>div{display:flex;flex-direction:column}.hoycols .morebar{margin-top:auto;padding-top:10px}
+.toplist .kv>span:first-child{min-width:0}.toplist .cell-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv{grid-template-columns:auto minmax(44px,auto);gap:6px}.pv .tag{font-size:11px;padding:1px 6px}

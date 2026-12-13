@@ -29,7 +29,7 @@ function vHoy() {
   </div>
   ${retosBox(wins, tc, evs, tb, hot)}
   ${play}
-  <div class="cols">
+  <div class="cols hoycols">
     <div class="box"><h3>${t("lastGames")}</h3>
       ${battles.length ? `<ul class="ev">${battles.slice(0, lastN).map(b => gameRow(b)).join("")}</ul>
       <div class="morebar">${battles.length > lastN ? `<button id="lastMore">${t("seeMore", { n: Math.min(10, battles.length - lastN) })}</button>` : ""}${lastN > 8 ? `<button id="lastLess">${t("seeLess")}</button>` : ""}</div>` : `<p class="muted">${t("noGames")}</p>`}
@@ -786,7 +786,7 @@ function vMeta() {
     const useMap = mp && mpN >= 6, list = best(useMap ? mp.top : sum.byMode?.[r.ev.mode], 3);
     return { r, useMap, list };
   }).sort((a, b) => b.list.length - a.list.length).map(({ r, useMap, list }) => `<tr>
-    <td><div class="evrow"><a class="evthumb tall" href="#map-${esc(r.ev.id)}">${mapImg(r.ev.id)}</a><div class="evinfo"><a class="evmini" href="#map-${esc(r.ev.id)}"><span><b class="bn">${modeIcon(r.ev.mode, 18)}<span>${esc(mapNm(r.ev.map || ""))}</span></b><small class="muted">${esc(modeName(r.ev.mode))} · ${useMap ? t("onMap") : t("onMode")}</small></span></a>
+    <td><div class="evrow2"><a class="evthumb tall" href="#map-${esc(r.ev.id)}">${mapImg(r.ev.id)}</a><div class="evinfo"><a class="evmini" href="#map-${esc(r.ev.id)}"><span><b class="bn">${modeIcon(r.ev.mode, 18)}<span>${esc(mapNm(r.ev.map || ""))}</span></b><small class="muted">${esc(modeName(r.ev.mode))} · ${useMap ? t("onMap") : t("onMode")}</small></span></a>
     <div class="picks">${list.length ? list.map(x => brLink(x, `<span class="pk" title="${esc(pretty(x.name))} · ${Math.round(x.w / x.n * 100)} % · ${x.n}">${brImg(x, 34)}<small>${Math.round(x.w / x.n * 100)}%</small></span>`)).join("") : `<span class="muted small">${t("noPicks")}</span>`}</div></div></div></td></tr>`).join("");
   const tr = trends(sum);
   const chg = c => `<li class="chg ${c.k}">${brLink({ name: c.br }, brImg({ name: c.br }, 34))}<div><b>${brLink({ name: c.br }, esc(pretty(c.br)))} <span class="tag ${c.k}">${t("k_" + c.k)}</span></b><small>${esc(c[L()] || c.es)}</small></div></li>`;
