@@ -259,13 +259,24 @@ window.CONTENT.streams = [
 // Pros conocidos: cuenta del juego verificada (nombre con el prefijo de su equipo y alto elo) y sus canales si los tienen.
 // Sirve para reconocerlos en los directos y marcarlos en el Top elo.
 window.CONTENT.knownPros = [
+  { tag: "#2VJCCCQGP", name: "GeRo", team: "NAVI" },
+  { tag: "#22CL00PG0", name: "Nowy297", team: "NAVI" },
+  { tag: "#80PVPCC29", name: "Enraged", team: "NAVI" },
+  { tag: "#2R0JLJJ9PP", name: "Guesti", team: "FUT", tw: "neguesti" },
+  { tag: "#8V92UYCJ", name: "Lukii", team: "HMBLE", tw: "lukii_bs" },
+  { tag: "#V89Y2GP0", name: "BosS", team: "HMBLE", tw: "boss__bs" },
+  { tag: "#YQUCCJ2", name: "Symantec", team: "HMBLE", tw: "symantecbs" },
+  { tag: "#82RCQCVG", name: "Lxffy" },
+  { tag: "#29VRJU08C", name: "Yoko", team: "SK Gaming" },
+  { tag: "#CJV2PJ0R", name: "Yoshi825", team: "SK Gaming", tw: "yoshi825" },
+  { tag: "#JJ92RGPL", name: "Jus", team: "NOVO" },
   { tag: "#9RVPL0Q0P", name: "Arthur", team: "BIG", yt: "ArthurBS" },
-  { tag: "#Q22ULY9JY", name: "Marco", team: "TH" },
-  { tag: "#V89Y2GP0", name: "BosS", team: "HMBLE" },
-  { tag: "#CJV2PJ0R", name: "Yoshi825", team: "SK Gaming" },
+  { tag: "#Q22ULY9JY", name: "Marco", team: "Team Heretics" },
   { tag: "#P0PULRC", name: "Trebor", tw: "trebor" },
   { tag: "#PUL8UC02C", name: "Ivanoz7", tw: "ivanoz7_" }
 ];
+// Jugadores del top de clasificatoria (tags comprobados con la API): entran siempre en el seguimiento del Top elo
+window.CONTENT.eloSeeds = ["#2VJ8JLPQ9Y", "#29UGLJV2G", "#80V0GRGUY", "#9PCQPQCRP", "#2LCYG0C0G", "#8Q990Q8CQ", "#LJYQLGVJP", "#YLU8LUU2Y", "#220QRRLVV", "#2QP8U809C8", "#9L9UR8GCV"];
 
 window.CONTENT.patch = {
   date: "2026-11-11",
