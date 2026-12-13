@@ -12,12 +12,12 @@ function zoomImg(src, alt) {
   let z = $("zoombox");
   if (!z) { z = document.createElement("div"); z.id = "zoombox"; z.setAttribute("role", "dialog"); z.setAttribute("aria-modal", "true"); document.body.appendChild(z); }
   z.innerHTML = `<button class="zclose" aria-label="${t("close")}">✕</button><img src="${esc(src)}" alt="${esc(alt || "")}">`;
-  z.hidden = false; z.querySelector(".zclose").focus();
+  z.hidden = false; document.documentElement.classList.add("zopen"); z.querySelector(".zclose").focus();
   // El botón atrás del móvil cierra la imagen en vez de salir de la página
   try { history.pushState({ zoom: 1 }, ""); } catch {}
 }
-function closeZoom() { const z = $("zoombox"); if (!z || z.hidden) return; z.hidden = true; if (history.state?.zoom) history.back(); }
-window.addEventListener("popstate", () => { const z = $("zoombox"); if (z && !z.hidden) z.hidden = true; });
+function closeZoom() { const z = $("zoombox"); if (!z || z.hidden) return; z.hidden = true; document.documentElement.classList.remove("zopen"); if (history.state?.zoom) history.back(); }
+window.addEventListener("popstate", () => { const z = $("zoombox"); if (z && !z.hidden) { z.hidden = true; document.documentElement.classList.remove("zopen"); } });
 document.addEventListener("click", e => {
   const bg = e.target.closest("[data-brgo]");
   if (bg && bg.dataset.brgo) { e.preventDefault(); e.stopPropagation(); location.hash = "#brawler-" + bg.dataset.brgo; return; }
