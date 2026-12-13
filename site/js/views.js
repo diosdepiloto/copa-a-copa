@@ -695,7 +695,7 @@ function vPros() {
   const picks = sum?.picks || [];
   const mx = Math.max(1, ...picks.map(x => x.n));
   const modeSel = settings.proMode && sum?.byMode?.[settings.proMode] ? settings.proMode : "";
-  const pn = settings.proN || 10, pall = modeSel ? sum.byMode[modeSel] : picks, plist = pall.slice(0, pn);
+  const pn = settings.proN2 || 14, pall = modeSel ? sum.byMode[modeSel] : picks, plist = pall.slice(0, pn);
   return `<h2>${t("tabs.pros")}</h2>
   ${streamsBox()}
   <div class="box" style="margin-bottom:20px"><h3>★ ${t("following")}</h3>${fol.length ? `<ul class="plist favl">${fol.map(tag => {
@@ -717,7 +717,7 @@ function vPros() {
     <div class="box"><div class="row"><h3 style="margin:0">${t("proPicks")}</h3>${ptypeSeg()}</div>${ptypeNote()}<div class="row" style="margin-top:6px">
       <select id="proMode" aria-label="${t("byMode")}"><option value="">${t("allModes")}</option>${Object.keys(sum?.byMode || {}).map(m => `<option value="${esc(m)}" ${m === modeSel ? "selected" : ""}>${esc(modeName(m))}</option>`).join("")}</select></div>
       ${plist.length ? plist.map(x => { const id = brId(x); return hbar(pretty(x.name), Math.round(x.w / x.n * 100), Math.round(x.w / x.n * 100) + " %", x.n, id ? brLink({ id }, brImg(x, 22)) : brImg(x, 22)); }).join("") : `<p class="muted">—</p>`}
-      <div class="morebar">${pall.length > pn ? `<button data-pron="${pn + 10}">${t("seeMore", { n: Math.min(10, pall.length - pn) })}</button>` : ""}${pn > 10 ? `<button data-pron="10">${t("seeLess")}</button>` : ""}</div>
+      <div class="morebar">${pall.length > pn ? `<button data-pron="${pn + 10}">${t("seeMore", { n: Math.min(10, pall.length - pn) })}</button>` : ""}${pn > 14 ? `<button data-pron="14">${t("seeLess")}</button>` : ""}</div>
       <p class="muted small">${t("picksNote", { n: sum?.pros?.length || 0 })}</p>
     </div>
   </div>`;

@@ -89,7 +89,7 @@ document.addEventListener("click", e => {
   if (d.sdel) { settings.streams = (settings.streams || []).filter(x => x.ch !== d.sdel); saveSettings(); render(); return; }
   if (d.mapalln) { settings.mapAllN = +d.mapalln; saveSettings(); render(); return; }
   if (b.id === "mapAct") { settings.mapAct = settings.mapAct === false; settings.mapAllN = 48; saveSettings(); render(); return; }
-  if (d.pron) { settings.proN = +d.pron; saveSettings(); render(); return; }
+  if (d.pron) { settings.proN2 = +d.pron; saveSettings(); render(); return; }
   if (d.csort) { const cs = settings.collSort || { k: "miss", d: -1 }; settings.collSort = cs.k === d.csort ? { k: cs.k, d: -cs.d } : { k: d.csort, d: d.csort === "name" ? 1 : -1 }; saveSettings(); render(); return; }
   if (d.msrc) { settings.mapSrc = d.msrc; saveSettings(); render(); return; }
   if (d.mapn) { settings.mapN = +d.mapn; saveSettings(); render(); return; }

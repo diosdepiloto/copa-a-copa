@@ -868,8 +868,8 @@ button.copyc{font:inherit;color:inherit;cursor:pointer;width:100%;text-align:lef
 /* v83 */
 .bnm{display:grid;line-height:1.05}.rar{display:inline-flex;align-items:center;gap:5px;font-family:Nunito,system-ui,sans-serif;font-size:12px;font-weight:800;color:var(--rc);letter-spacing:0}
 .rar::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rc);box-shadow:0 0 0 2px #0004}
-.cols:has(.rkkind),.cols:has(#v-coleccion),.cols.eqh{align-items:stretch}
-.cols:has(.rkkind)>.box,.cols:has(.rkkind)>div>.box{display:flex;flex-direction:column;height:100%}.cols:has(.rkkind) .morebar{margin-top:auto;padding-top:10px}
+.cols.eqh{align-items:stretch}
+
 .cols:has(.mrar){align-items:stretch}.cols:has(.mrar)>.box:first-child{display:flex;flex-direction:column}.cols:has(.mrar)>.box:first-child .hb{flex:1;align-items:center}
 .evrow .pill,.evl .pill{line-height:1.4;align-self:center}
 .b .r1{flex-wrap:wrap;row-gap:4px}.b h3 .bnm>:first-child,.b h3 .bnm{overflow-wrap:normal;word-break:normal}.b .tags{margin-left:auto}
