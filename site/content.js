@@ -251,7 +251,8 @@ window.CONTENT = {
 // Último parche de equilibrio (curado a mano). Fuentes públicas de notas del parche.
 window.CONTENT.streams = [
   { ch: "brawlstars", name: "Brawl Stars (oficial)", lang: "en" },
-  { ch: "trebor", name: "Trebor (Team Heretics)", lang: "es" },
+  { ch: "trebor", name: "Trebor (Team Heretics)", lang: "es", tag: "#P0PULRC" },
+  { ch: "ivanoz7_", name: "Ivanoz7", lang: "es", tag: "#PUL8UC02C" },
   { ch: "naruxforall", name: "NaruxForAll", lang: "es" }
 ];
 
