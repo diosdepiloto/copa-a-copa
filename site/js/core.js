@@ -373,9 +373,9 @@ const UI_G = {
   hello: ['#ffc21a', '<path d="M8 13V7.5a1.3 1.3 0 0 1 2.6 0V12M10.6 11V6a1.3 1.3 0 0 1 2.6 0v5M13.2 11V7a1.3 1.3 0 0 1 2.6 0v6c0 3-2 5.5-5 5.5-2.2 0-3.6-1.3-4.6-3l-1.6-2.8a1.2 1.2 0 0 1 2-1.3L8 13"/>']
 };
 // Iconos del juego (Brawl Stars Wiki, copia propia en data/img/ui). Los blancos van sobre una ficha oscura, como en el juego.
-// icono propio para aspectos (camiseta amarilla con estrella rosa, en la línea de la app)
-const SKIN_ICO = (n = 16) => `<svg class="sico" viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="M8 3 3 6.5l2.2 4 2.3-1.2V21h9V9.3l2.3 1.2 2.2-4L16 3c-.6 1.7-2.2 2.8-4 2.8S8.6 4.7 8 3z" fill="#ffc21a" stroke="#141b3a" stroke-width="1.6" stroke-linejoin="round"/><path d="m12 10.6 1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z" fill="#ff3d7f"/></svg>`;
-const UI_IMG = { trophy: "trophy", bolt: "power", rank: "rank", ban: "rank", down: "hard", up: "easy", mates: "mates", bot: "bot", tip: "tip2", hello: "help", luck: "luck", fire: "fire", heart: "health", sword: "damage", star: "super", target: "range", clock: "reload", speed: "speed", wrench: "gadget", hyper: "hyper2", starpow: "star", supercharge: "supercharge", record: "record" };
+// icono de aspectos: el del propio juego (percha), con la camiseta de reserva si aún no se ha descargado
+const SKIN_ICO = (n = 16) => ui("skin", n);
+const UI_IMG = { skin: "skin", trophy: "trophy", bolt: "power", rank: "rank", ban: "rank", down: "hard", up: "easy", mates: "mates", bot: "bot", tip: "tip2", hello: "help", luck: "luck", fire: "fire", heart: "health", sword: "damage", star: "super", target: "range", clock: "reload", speed: "speed", wrench: "gadget", hyper: "hyper2", starpow: "star", supercharge: "supercharge", record: "record" };
 const UI_WHITE = new Set(["help", "easy", "fire", "health", "damage", "super", "range", "reload", "speed", "gadget", "supercharge"]);
 const ui = (k, size = 20) => {
   const f = UI_IMG[k];

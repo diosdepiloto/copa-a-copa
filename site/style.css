@@ -795,3 +795,16 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .tbl td .plast{width:0;min-width:100%}
 .mvpv{font-size:19px}
 @media(max-width:600px){.lpw{display:none}.mvpv{font-size:17px}.cwk th,.cwk td{padding:6px 5px;font-size:13px}}
+/* v70 */
+.nmrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.nmrow+small{display:block}.tteam{white-space:nowrap}
+.plast{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:2px}.plast .plink{overflow:visible}.plast .plink span{overflow:visible;text-overflow:clip}
+.pmates{overflow:visible}
+@media(max-width:600px){.pmates{display:inline}}
+.evrow{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.evthumb.tall{width:54px;height:76px;border-radius:10px;overflow:hidden}.evthumb.tall img{object-position:center}
+.evinfo{display:grid;gap:6px;min-width:0}.evinfo .picks{flex-wrap:wrap;overflow:visible;padding:0}
+.evt tr{display:block!important;width:100%}.evt td{display:block!important;width:100%}
+@media(min-width:1000px){.evt tbody{display:grid!important;grid-template-columns:1fr 1fr;column-gap:28px}.evt td:last-child{max-width:none}}
+@media(max-width:999px){.evt,.evt tbody{display:block}}
+@media(max-width:600px){.subnav{gap:6px}.subnav a{flex:1 1 0;min-width:0;padding:8px 4px;font-size:14px;text-align:center;white-space:nowrap}}
+.meta>span,.gskin{display:inline-flex;align-items:center;gap:5px}
