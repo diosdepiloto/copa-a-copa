@@ -810,3 +810,6 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 .meta>span,.gskin{display:inline-flex;align-items:center;gap:5px}
 .tbl td:has(> .cell-i .nmrow){width:100%}.nmrow{flex-wrap:nowrap}.nmrow b{overflow-wrap:anywhere}
 td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:1 1 auto;min-width:0}
+.mtr{display:none}
+@media(max-width:600px){.ntr{display:none}.mtr{display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-weight:800;color:var(--y)}}
+.plast .plink{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
