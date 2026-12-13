@@ -67,6 +67,9 @@ document.addEventListener("click", e => {
   if (d.f) { filter = d.f; render(); return; }
   if (d.fol) { const f = new Set(favs()); const on = f.has(d.fol); on ? f.delete(d.fol) : f.add(d.fol); settings.follow = [...f]; settings.favNames = { ...(settings.favNames || {}), [d.fol]: d.fname || favName(d.fol) }; saveSettings(); toast((on ? "☆ " : "★ ") + t(on ? "favRemoved" : "favAdded", { n: d.fname || favName(d.fol) }), on ? "" : "ok"); render(); return; }
   if (d.scope) { settings.rkScope = d.scope; saveSettings(); render(); return; }
+  if (d.livelang) { settings.liveLang = d.livelang; window.liveN = 6; saveSettings(); render(); return; }
+  if (d.livepf) { settings.livePf = d.livepf; window.liveN = 6; saveSettings(); render(); return; }
+  if (d.liven) { window.liveN = +d.liven; render(); return; }
   if (d.rkkind) { settings.rkKind = d.rkkind; window.rkN = 10; saveSettings(); render(); return; }
   if (d.rkn) { window.rkN = +d.rkn; render(); return; }
   if (d.cdel) { const c = [...(my.coll || DEFAULT_COLL)]; c.splice(+d.cdel, 1); my.coll = c; saveMy(); render(); return; }

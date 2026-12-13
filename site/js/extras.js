@@ -49,17 +49,44 @@ async function checkLive(ch) {
   return LIVE[ch];
 }
 const streamOf = tag => streamList().find(s => s.tag && s.tag === tag);
+// Directos de Brawl Stars (Twitch + YouTube) vía el servidor; se refresca cada 2 min mientras se mira Pros
+let LIVEALL = null, liveAllBusy = false;
+async function loadLiveAll() {
+  if (!API() || liveAllBusy || (LIVEALL && Date.now() - LIVEALL.at < 120e3)) return;
+  liveAllBusy = true;
+  try { LIVEALL = await apiGet("live"); LIVEALL.at = Date.now(); } catch { LIVEALL = { at: Date.now(), err: 1 }; }
+  liveAllBusy = false;
+  if (route() === "pros") render();
+}
+setInterval(() => { if (!document.hidden && route() === "pros") loadLiveAll(); }, 30e3);
 function streamsBox() {
-  const list = streamList();
-  list.forEach(s => { if (!LIVE[s.ch] || Date.now() - LIVE[s.ch].at > 180e3) checkLive(s.ch); });
-  const live = list.filter(s => LIVE[s.ch]?.live), off = list.filter(s => !LIVE[s.ch]?.live);
-  const row = s => { const l = LIVE[s.ch]; return `<li class="${l?.live ? "live" : ""}"><a href="https://www.twitch.tv/${esc(s.ch)}" target="_blank" rel="noopener"><span class="dot ${l?.live ? "on" : ""}"></span><b>${esc(s.name || s.ch)}</b>${s.lang ? ` <span class="tag">${esc(s.lang.toUpperCase())}</span>` : ""}</a>
-    <small class="muted">${l?.busy ? t("checking") : l?.err ? t("liveUnknown") : l?.live ? `${t("liveNow")}${l.game ? " · " + esc(l.game) : ""}${l.title ? " · " + esc(l.title) : ""}` : t("offline")}</small>
+  const es = L() === "es", list = streamList(), mine = new Map(list.map(s => [s.ch, s]));
+  loadLiveAll();
+  const tw = Array.isArray(LIVEALL?.twitch) ? LIVEALL.twitch : null, yt = Array.isArray(LIVEALL?.youtube) ? LIVEALL.youtube : [];
+  if (!tw) list.forEach(s => { if (!LIVE[s.ch] || Date.now() - LIVE[s.ch].at > 180e3) checkLive(s.ch); });
+  const isLive = ch => tw ? tw.some(x => x.ch === ch) : LIVE[ch]?.live;
+  const off = list.filter(s => !isLive(s.ch));
+  const lang = settings.liveLang || (es ? "es" : "all"), pf = settings.livePf || "all", n = window.liveN || 6;
+  const official = x => /^brawl\s*stars/i.test(x.name || "") || /^brawlstars/i.test(x.ch || "");
+  let all = [...(tw || []), ...yt];
+  const pri = x => (mine.has(x.ch) ? 2e9 : 0) + (official(x) ? 1e9 : 0) + (x.v || 0);
+  const shown = all.filter(x => (pf === "all" || x.p === pf) && (lang === "all" || x.lang === lang || mine.has(x.ch) || official(x))).sort((a, b) => pri(b) - pri(a));
+  const since = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`; };
+  const card = x => { const url = x.p === "tw" ? `https://www.twitch.tv/${encodeURIComponent(x.ch)}` : `https://www.youtube.com/watch?v=${encodeURIComponent(x.id)}`, m = mine.get(x.ch);
+    return `<a class="lcard" href="${esc(url)}" target="_blank" rel="noopener"><span class="lth">${x.th ? `<img src="${esc(x.th)}" alt="" loading="lazy">` : ""}<span class="lbadge">${es ? "EN DIRECTO" : "LIVE"}</span><span class="lview">${fmt(x.v || 0)} ${es ? "viendo" : "watching"}</span></span>
+      <span class="lmeta"><b>${esc(x.name || x.ch)}</b><span class="lp ${x.p}">${x.p === "tw" ? "Twitch" : "YouTube"}</span>${official(x) ? `<span class="lp off">${es ? "Oficial" : "Official"}</span>` : ""}${m ? `<span class="lp fav">${m.tag ? "Pro" : (es ? "Tu lista" : "Your list")}</span>` : ""}</span>
+      <small>${esc(x.title || "")}</small><small class="muted">${x.lang ? esc(x.lang.toUpperCase()) + " · " : ""}${es ? "desde hace" : "for"} ${since(x.since)}</small></a>`; };
+  const chipSet = (key, cur, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="chip" data-${key}="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  const row = s => { const l = LIVE[s.ch], on = isLive(s.ch); return `<li class="${on ? "live" : ""}"><a href="https://www.twitch.tv/${esc(s.ch)}" target="_blank" rel="noopener"><span class="dot ${on ? "on" : ""}"></span><b>${esc(s.name || s.ch)}</b>${s.lang ? ` <span class="tag">${esc(s.lang.toUpperCase())}</span>` : ""}</a>
+    <small class="muted">${on ? t("liveNow") : !tw && l?.busy ? t("checking") : t("offline")}</small>
     ${(settings.streams || []).some(x => x.ch === s.ch) ? `<button class="mini" data-sdel="${esc(s.ch)}" aria-label="${t("remove")}">✕</button>` : ""}</li>`; };
-  return `<div class="box" style="margin-bottom:20px"><div class="row"><h3 style="margin:0" class="ihead">${ui("live", 22)} ${t("streamsTitle")}</h3><a class="small" href="https://www.twitch.tv/directory/category/brawl-stars" target="_blank" rel="noopener">${t("allStreams")} ↗</a></div>
-    ${live.length ? `<ul class="strl">${live.map(row).join("")}</ul>` : ""}
-    <div class="row strbar"><span class="muted small">${live.length ? "" : t("noLive") + " · "}${t("followedChannels", { n: off.length })}</span><button class="chip" id="strMng" aria-expanded="${!!window.strOpen}">${window.strOpen ? (L() === "es" ? "Cerrar" : "Close") : (L() === "es" ? "Gestionar" : "Manage")}</button></div>
-    ${window.strOpen ? `<ul class="strl">${off.map(row).join("")}</ul>
+  const body = !API() ? "" : !LIVEALL ? `<p class="muted small">${t("checking")}</p>` : LIVEALL.err ? `<p class="muted small">${es ? "No se han podido cargar los directos ahora mismo." : "Couldn't load live streams right now."}</p>`
+    : `<div class="row lfil">${chipSet("livelang", lang, [["es", es ? "Español" : "Spanish"], ["all", es ? "Todos los idiomas" : "All languages"]])}${chipSet("livepf", pf, [["all", es ? "Todo" : "All"], ["tw", "Twitch"], ["yt", "YouTube"]])}</div>
+      ${shown.length ? `<div class="lgrid">${shown.slice(0, n).map(card).join("")}</div><div class="morebar">${shown.length > n ? `<button data-liven="${n + 6}">${t("seeMore", { n: Math.min(6, shown.length - n) })}</button>` : ""}${n > 6 ? `<button data-liven="6">${t("seeLess")}</button>` : ""}</div>` : `<p class="muted">${es ? "Ahora mismo no hay directos con este filtro." : "No live streams with this filter right now."}</p>`}
+      <p class="muted small">${es ? `Directos de Brawl Stars en Twitch y YouTube, ordenados por espectadores (tus canales y los oficiales, primero). Se actualiza solo cada 2 minutos${yt.length || LIVEALL.has?.youtube ? "; YouTube, cada 20" : ""}.` : "Brawl Stars streams on Twitch and YouTube, sorted by viewers (your channels and official ones first). Refreshes every 2 minutes; YouTube every 20."}</p>`;
+  return `<div class="box" style="margin-bottom:20px"><div class="row"><h3 style="margin:0" class="ihead">${ui("live", 22)} ${t("streamsTitle")}${all.length ? ` <span class="tag">${all.length}</span>` : ""}</h3><button class="chip" id="strMng" aria-expanded="${!!window.strOpen}">${window.strOpen ? (es ? "Cerrar" : "Close") : (es ? "Mis canales" : "My channels")}</button></div>
+    ${body}
+    ${window.strOpen ? `<ul class="strl">${list.filter(s => isLive(s.ch)).concat(off).map(row).join("")}</ul>
     <form class="addrow" id="addstream"><input id="streamch" placeholder="${esc(t("addChannel"))}" aria-label="${esc(t("addChannel"))}" autocomplete="off"><button class="pri">${t("add")}</button></form>
     <p class="muted small">${t("streamsNote")}</p>` : ""}</div>`;
 }
