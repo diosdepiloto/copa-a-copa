@@ -840,7 +840,7 @@ function vPartida() {
   const chip = (txt, cls = "") => `<span class="pchip ${cls}">${txt}</span>`;
   const prow = p => { const [tag, name, br, tr, pw, , bot] = p; const isMe = tag === me, star = b.sp && b.sp === tag;
     return `<li class="${isMe ? "me" : ""}">${br ? brLink({ name: br }, brImg({ name: br }, 36)) : `<span class="abph"></span>`}<div><b>${bot ? esc(name || "Bot") : `<a class="blink" href="#pro-${esc(tag)}">${esc(name || tag)}</a>`}</b><small>${br ? brLink({ name: br }, esc(pretty(br))) : ""}</small></div>
-    <div class="pchips">${isMe ? chip(own ? esc(clean(name || tag)) : es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : ui("trophy", 14) + " " + fmt(tr)) : ""}</div></li>`; };
+    <div class="pchips">${isMe ? chip(own ? esc(clean(od?.name || own)) : es ? "Tú" : "You", "me") : ""}${star ? chip("★ " + (es ? "Estrella" : "Star"), "star") : ""}${bot ? chip("Bot", "bot") : ""}${pw != null ? chip((es ? "nv. " : "lvl ") + pw) : ""}${tr != null ? chip(ranked && tr <= 22 ? esc(rankName(tr)) : ui("trophy", 14) + " " + fmt(tr)) : ""}</div></li>`; };
   const avgOf = l => { const v = l.filter(p => !p[6]); const a = k => { const x = v.map(p => p[k]).filter(n => typeof n === "number"); return x.length ? Math.round(x.reduce((s, n) => s + n, 0) / x.length * 10) / 10 : null; }; return { tr: a(3), pw: a(4) }; };
   let teams = "";
   if (b.pl?.length) {
