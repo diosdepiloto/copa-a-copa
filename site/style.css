@@ -809,3 +809,4 @@ a.blink:has(b):hover b{text-decoration:underline;text-decoration-color:var(--p);
 @media(max-width:600px){.subnav{gap:6px}.subnav a{flex:1 1 0;min-width:0;padding:8px 4px;font-size:14px;text-align:center;white-space:nowrap}}
 .meta>span,.gskin{display:inline-flex;align-items:center;gap:5px}
 .tbl td:has(> .cell-i .nmrow){width:100%}.nmrow{flex-wrap:nowrap}.nmrow b{overflow-wrap:anywhere}
+td .cell-i:has(.nmrow){display:flex;width:100%}td .cell-i:has(.nmrow)>span{flex:1 1 auto;min-width:0}
