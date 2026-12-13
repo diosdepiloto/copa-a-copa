@@ -606,7 +606,7 @@ function proLastHtml(g) {
   const m = Math.max(0, Math.round((Date.now() - g.t) / 60000)), on = m < 10;
   const when = m < 1 ? (L() === "es" ? "ahora mismo" : "just now") : m < 60 ? t("agoM", { n: m }) : m < 2880 ? t("agoH", { n: Math.round(m / 60) }) : t("daysAgo", { n: Math.round(m / 1440) });
   const br = g.br ? brN(g.br, `${brImg({ name: g.br }, 18)} ${esc(pretty(g.br))}`) : "";
-  const mates = g.mates.length ? (L() === "es" ? " con " : " with ") + g.mates.map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ") : "";
+  const mates = g.mates.length ? (L() === "es" ? " con " : " with ") + g.mates.slice(0, 2).map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ") + (g.mates.length > 2 ? ` +${g.mates.length - 2}` : "") : "";
   return `<span class="plast${on ? " on" : ""}"><i></i>${L() === "es" ? "Última partida" : "Last game"} ${when}${br ? " · " + br : ""}${g.mode ? " · " + esc(modeName(g.mode)) : ""}${mates}</span>`;
 }
 function vPros() {
