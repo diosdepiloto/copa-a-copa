@@ -195,12 +195,25 @@ function freshPros(tags) {
   (async () => {
     let got = 0;
     for (let i = 0; i < want.length; i += 4) await Promise.all(want.slice(i, i + 4).map(async tg => {
-      try { const p = await apiGet("players/" + normTag(tg)); PRO_LIVE[tg] = { at: Date.now(), trophies: p.trophies, ranked: p.rankedRankName ? { name: p.rankedRankName, rank: p.rankedRank ?? null, elo: p.rankedElo ?? null } : null }; got++; }
+      try {
+        const [p, log] = await Promise.all([apiGet("players/" + normTag(tg)), apiGet("players/" + normTag(tg) + "/battlelog").catch(() => null)]);
+        PRO_LIVE[tg] = { at: Date.now(), trophies: p.trophies, ranked: p.rankedRankName ? { name: p.rankedRankName, rank: p.rankedRank ?? null, elo: p.rankedElo ?? null } : null, last: lastGame(log?.items?.[0], tg) }; got++;
+      }
       catch { PRO_LIVE[tg] = { at: Date.now(), err: 1 }; }
       finally { PRO_BUSY.delete(tg); }
     }));
     if (got) { proLiveAt = Date.now(); if (location.hash.replace("#", "").split("-")[0] === "pros") render(); }
   })();
+}
+// Última partida de un jugador: cuándo terminó, modo, mapa, brawler y compañeros
+function lastGame(it, tag) {
+  if (!it) return null;
+  const me = "#" + normTag(tag), bt = it.battle || {};
+  const teams = bt.teams || (bt.players ? [bt.players] : []);
+  const team = teams.find(tm => tm.some(x => x.tag === me)) || [];
+  const self = team.find(x => x.tag === me) || (bt.players || []).find(x => x.tag === me);
+  const mates = bt.players && !bt.teams ? [] : team.filter(x => x.tag !== me).map(x => ({ tag: x.tag, name: x.name }));
+  return { t: parseBT(it.battleTime).getTime(), mode: it.event?.mode || bt.mode || "", map: it.event?.map || "", br: self?.brawler?.name || self?.brawlers?.[0]?.name || "", mates };
 }
 const proLiveNote = () => proLiveAt ? (L() === "es" ? `Copas y liga en directo (${new Date(proLiveAt).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}).` : `Live trophies and league (${new Date(proLiveAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}).`) : "";
 const itemNames = a => (a || []).map(x => x?.name).filter(Boolean);

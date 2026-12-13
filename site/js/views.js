@@ -601,6 +601,14 @@ const RAR_COST = { "Rare": 160, "Super Rare": 430, "Epic": 925, "Mythic": 1900, 
 const rarName = r => L() === "es" ? ({ "Rare": "Especial", "Super Rare": "Superespecial", "Epic": "Épico", "Mythic": "Mítico", "Legendary": "Legendario", "Ultra Legendary": "Ultralegendario" }[r] || r) : r;
 
 // ───────── vista: pros ─────────
+function proLastHtml(g) {
+  if (!g?.t) return "";
+  const m = Math.max(0, Math.round((Date.now() - g.t) / 60000)), on = m < 10;
+  const when = m < 1 ? (L() === "es" ? "ahora mismo" : "just now") : m < 60 ? t("agoM", { n: m }) : m < 2880 ? t("agoH", { n: Math.round(m / 60) }) : t("daysAgo", { n: Math.round(m / 1440) });
+  const br = g.br ? brN(g.br, `${brImg({ name: g.br }, 18)} ${esc(pretty(g.br))}`) : "";
+  const mates = g.mates.length ? (L() === "es" ? " con " : " with ") + g.mates.map(x => `<a class="blink" href="#pro-${esc(x.tag.replace("#", ""))}">${esc(clean(x.name))}</a>`).join(", ") : "";
+  return `<span class="plast${on ? " on" : ""}"><i></i>${L() === "es" ? "Última partida" : "Last game"} ${when}${br ? " · " + br : ""}${g.mode ? " · " + esc(modeName(g.mode)) : ""}${mates}</span>`;
+}
 function vPros() {
   const cc = meta?.country || "ES";
   const glob = got("rkG", "data/rankings/global.json", []), loc2 = got("rkL", "data/rankings/" + cc + ".json", []), sum = got("proSum", "data/pros/summary.json", null);
@@ -629,7 +637,7 @@ function vPros() {
       <div class="tools"><input type="search" id="proq" placeholder="${esc(t("searchPro"))}" value="${esc(settings.proQ || "")}">
         ${q ? "" : `<div class="seg"><button class="chip" data-scope="global" aria-pressed="${scope !== "local"}">${t("global")}</button><button class="chip" data-scope="local" aria-pressed="${scope === "local"}">${esc(t("country", { c: cc }))}</button></div>`}</div>
       <table class="tbl"><thead><tr><th>#</th><th>${t("player")}</th><th class="n">${t("trophiesCap")}</th><th></th></tr></thead><tbody>
-      ${(() => { const shown = res.slice(0, q ? 50 : (window.proN || 10)); freshPros(shown.map(p => p.tag)); return shown; })().map(p => { const sp = sumBy.get(p.tag), lv = PRO_LIVE[p.tag], rk = lv?.ranked || sp?.rk, trs = lv?.trophies ?? p.trophies; return `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a> <a class="lnk" href="${esc(profileUrl(p.tag))}" target="_blank" rel="noopener" title="${esc(t("openNewTab"))}" aria-label="${esc(t("openNewTab"))}">↗</a><br><small class="muted">${rk?.name ? `<span class="prk" title="${esc(t("rankedNow"))}">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: sp?.clubTag }, esc(clean(p.club))) : ""}</small></span></span></td><td class="n">${fmt(trs)}</td><td class="n">${star(p)}</td></tr>`; }).join("") || `<tr><td colspan="4">${t("noMatch")}</td></tr>`}
+      ${(() => { const shown = res.slice(0, q ? 50 : (window.proN || 10)); freshPros(shown.map(p => p.tag)); return shown; })().map(p => { const sp = sumBy.get(p.tag), lv = PRO_LIVE[p.tag], rk = lv?.ranked || sp?.rk, trs = lv?.trophies ?? p.trophies; return `<tr><td>${p.rank}</td><td><span class="cell-i">${pIcon(p.icon, 30)}<span><a class="blink" href="#pro-${esc(p.tag.replace("#", ""))}"><b>${esc(clean(p.name))}</b></a> <a class="lnk" href="${esc(profileUrl(p.tag))}" target="_blank" rel="noopener" title="${esc(t("openNewTab"))}" aria-label="${esc(t("openNewTab"))}">↗</a><br><small class="muted">${rk?.name ? `<span class="prk" title="${esc(t("rankedNow"))}">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)}` : ""}</span>` : ""}${p.club ? clubOfLink({ tag: p.tag, club: p.club, clubTag: sp?.clubTag }, esc(clean(p.club))) : ""}${proLastHtml(lv?.last)}</small></span></span></td><td class="n">${fmt(trs)}</td><td class="n">${star(p)}</td></tr>`; }).join("") || `<tr><td colspan="4">${t("noMatch")}</td></tr>`}
       </tbody></table>
       ${!q ? `<div class="morebar">${res.length > (window.proN || 10) ? `<button id="proMore">${t("seeMore", { n: Math.min(10, res.length - (window.proN || 10)) })}</button>` : ""}${(window.proN || 10) > 10 ? `<button id="proLess">${t("seeLess")}</button>` : ""}</div>` : ""}
       <p class="muted small">${t("rankNote")} ${proLiveNote()}</p>
