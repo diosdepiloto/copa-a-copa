@@ -738,3 +738,5 @@ ol.plist li::before{counter-increment:pl;content:counter(pl);font-weight:800;col
 #zoombox{overflow:auto;overscroll-behavior:contain}
 #zoombox img{max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);width:auto;height:auto}
 html.zopen,html.zopen body{overflow:hidden}
+.plist.favl{display:flex;flex-wrap:wrap;gap:8px}.favl li{width:auto;max-width:100%;gap:14px;padding:8px 12px}.favl li>*{flex:0 1 auto!important;margin-left:0!important}
+.favl .pchips:empty{display:none}
