@@ -472,38 +472,49 @@ async function shareCard() {
   const loadL = async path => (await load("data/img/" + path)) || (await load(`${CDN}/${path}`, true));
   try { await Promise.all([document.fonts.load('80px "Lilita One"'), document.fonts.load('800 30px Nunito')]); } catch {}
   const list = brawlers(), top3 = [...list].sort((a, b) => b.trophies - a.trophies).slice(0, 3), rk = P.ranked;
+  // marco según la liga de clasificatoria (como los marcos del juego)
+  const TIERS = [["#8a4b2a", "#e0965f"], ["#7d8aa3", "#e3ebf5"], ["#c98a00", "#ffe066"], ["#1679c9", "#7fe3ff"], ["#6b2bc9", "#d69bff"], ["#b3122e", "#ff6b6b"], ["#d99a00", "#fff1a8"], ["#ff3d7f", "#ffc21a"]];
+  const tier = rk?.rank ? Math.min(7, Math.floor((rk.rank - 1) / 3)) : -1, [c1, c2] = tier >= 0 ? TIERS[tier] : ["#2a3577", "#4a5aa8"];
+  const totP = P.totalPrestige ?? list.reduce((s, b) => s + prest(b.trophies), 0);
   const logo = await load("icon.svg");
-  const pics = imgs() ? await Promise.all([P.icon ? load(`${CDN}/profile-icons/regular/${P.icon}.png`, true) : null, ...top3.map(b => loadL(`brawlers/borderless/${b.id}.png`)), rk?.rank ? loadL(`ranked/tiered/${58000000 + rk.rank - 1}.png`) : null]) : [];
+  const pics = imgs() ? await Promise.all([P.icon ? load(`${CDN}/profile-icons/regular/${P.icon}.png`, true) : null, ...top3.map(b => loadL(`brawlers/borderless/${b.id}.png`)), rk?.rank ? loadL(`ranked/tiered/${58000000 + rk.rank - 1}.png`) : null, load("data/img/ui/trophy.png")]) : [];
   const draw = withPics => {
     const x = cv.getContext("2d"), F = 'Nunito, system-ui, sans-serif', T = '"Lilita One", Impact, sans-serif';
-    x.clearRect(0, 0, W, H);
+    x.clearRect(0, 0, W, H); x.textAlign = "left";
     const rr = (px, py, w, h, r, fill) => { x.beginPath(); x.roundRect(px, py, w, h, r); x.fillStyle = fill; x.fill(); };
-    const fit = (s, px, py, size, col, maxW, fam = T) => { let z = size; x.font = `${z}px ${fam}`; while (x.measureText(String(s)).width > maxW && z > 24) { z -= 2; x.font = `${z}px ${fam}`; } x.fillStyle = col; x.fillText(String(s), px, py); };
+    const fit = (s, px, py, size, col, maxW, fam = T) => { let z = size; x.font = `${z}px ${fam}`; while (x.measureText(String(s)).width > maxW && z > 22) { z -= 2; x.font = `${z}px ${fam}`; } x.fillStyle = col; x.fillText(String(s), px, py); };
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a2257"); bg.addColorStop(1, "#11173a"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    const glow = x.createRadialGradient(900, 120, 10, 900, 120, 520); glow.addColorStop(0, "rgba(255,194,26,.20)"); glow.addColorStop(1, "rgba(255,194,26,0)"); x.fillStyle = glow; x.fillRect(0, 0, W, 700);
-    if (logo) x.drawImage(logo, 70, 64, 96, 96);
-    x.fillStyle = "#ffc21a"; x.font = `64px ${T}`; x.fillText(t("appName"), 190, 132);
-    let ix = 70; if (withPics && pics[0]) { rr(64, 204, 162, 162, 32, "#ffc21a"); x.save(); x.beginPath(); x.roundRect(70, 210, 150, 150, 28); x.clip(); x.drawImage(pics[0], 70, 210, 150, 150); x.restore(); ix = 254; }
-    fit(clean(P.name), ix, 290, 84, "#fff", W - 70 - ix);
-    x.fillStyle = "#c9cbe6"; x.font = `700 36px ${F}`; let sub = `${P.tag}${P.club ? " · " + clean(P.club.name) : ""}`; while (x.measureText(sub).width > W - 70 - ix && sub.length > 4) sub = sub.slice(0, -2) + "…"; x.fillText(sub, ix, 345);
-    const tiles = [[fmt(P.trophies), t("totalTrophies")], [fmt(P.totalPrestige ?? list.reduce((s, b) => s + prest(b.trophies), 0)), t("totalPrestige")], [rk ? league(rk.name) : "—", t("rankedNow")], [fmt((P.soloWins || 0) + (P.duoWins || 0) + (P.wins3v3 || 0)), t("winsTotal")]];
-    tiles.forEach(([v, l], i) => {
-      const tx = 70 + (i % 2) * 480, ty = 420 + Math.floor(i / 2) * 210, lg = i === 2 && withPics && pics[4];
-      rr(tx, ty + 8, 460, 185, 32, i ? "#141b3a" : "#c99400"); rr(tx, ty, 460, 185, 32, i ? "#232e6e" : "#ffc21a");
-      const vx = tx + 34 + (lg ? 104 : 0); if (lg) x.drawImage(pics[4], tx + 26, ty + 42, 100, 100);
-      fit(v, vx, ty + 100, 72, i ? "#fff" : "#141b3a", tx + 430 - vx);
-      x.font = `800 30px ${F}`; x.fillStyle = i ? "#c9cbe6" : "#141b3a"; x.fillText(l, vx, ty + 150);
-    });
-    x.fillStyle = "#fff"; x.font = `52px ${T}`; x.fillText(t("topBrawlers"), 70, 880);
+    const glow = x.createRadialGradient(290, 430, 40, 290, 430, 560); glow.addColorStop(0, c2 + "55"); glow.addColorStop(1, c2 + "00"); x.fillStyle = glow; x.fillRect(0, 0, W, 900);
+    if (logo) x.drawImage(logo, 70, 56, 80, 80);
+    x.fillStyle = "#ffc21a"; x.font = `56px ${T}`; x.fillText(t("appName"), 168, 116);
+    // retrato con marco de la liga
+    const ax = 70, ay = 180, as = 440, fg = x.createLinearGradient(ax, ay, ax + as, ay + as); fg.addColorStop(0, c2); fg.addColorStop(.5, c1); fg.addColorStop(1, c2);
+    x.save(); x.shadowColor = c2 + "aa"; x.shadowBlur = 40; rr(ax, ay, as, as, 56, fg); x.restore();
+    rr(ax + 16, ay + 16, as - 32, as - 32, 44, "#141b3a");
+    if (withPics && pics[0]) { x.save(); x.beginPath(); x.roundRect(ax + 22, ay + 22, as - 44, as - 44, 40); x.clip(); x.drawImage(pics[0], ax + 22, ay + 22, as - 44, as - 44); x.restore(); }
+    else { x.textAlign = "center"; fit(clean(P.name).slice(0, 1).toUpperCase(), ax + as / 2, ay + as / 2 + 70, 200, "#fff", 300); x.textAlign = "left"; }
+    // escudo de prestigio total (como en el perfil del juego)
+    if (totP) { const sx = ax - 6, sy = ay - 14; x.save(); x.shadowColor = "#0008"; x.shadowBlur = 12; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + 120, sy); x.lineTo(sx + 120, sy + 92); x.lineTo(sx + 60, sy + 126); x.lineTo(sx, sy + 92); x.closePath(); x.fillStyle = "#2f6bff"; x.fill(); x.restore(); x.strokeStyle = "#fff"; x.lineWidth = 5; x.stroke(); x.textAlign = "center"; fit(fmt(totP), sx + 60, sy + 78, 58, "#fff", 100); x.textAlign = "left"; }
+    if (withPics && pics[4]) { x.save(); x.shadowColor = "#000a"; x.shadowBlur = 18; x.drawImage(pics[4], ax + as - 150, ay + as - 150, 180, 180); x.restore(); }
+    // datos a la derecha
+    const rx = 560, rw = W - 70 - rx;
+    fit(clean(P.name), rx, 270, 76, "#fff", rw);
+    x.font = `700 32px ${F}`; x.fillStyle = "#c9cbe6"; x.fillText(P.tag, rx, 320);
+    if (P.club) { x.fillStyle = "#8f93b8"; let c = clean(P.club.name); while (x.measureText(c).width > rw && c.length > 3) c = c.slice(0, -2) + "…"; x.fillText(c, rx, 364); }
+    if (rk) { rr(rx, 400, rw, 4, 2, c2); x.font = `800 24px ${F}`; x.fillStyle = "#8f93b8"; x.fillText(t("rankedNow").toUpperCase(), rx, 452); fit(league(rk.name), rx, 510, 60, c2, rw); if (rk.elo != null) { x.font = `800 28px ${F}`; x.fillStyle = "#fff"; x.fillText(fmt(rk.elo) + " elo", rx, 556); } }
+    rr(rx, 586, rw, 34, 0, "rgba(0,0,0,0)");
+    // fichas
+    const tiles = [[fmt(P.trophies), t("totalTrophies"), true], [fmt(totP), t("totalPrestige")], [fmt((P.soloWins || 0) + (P.duoWins || 0) + (P.wins3v3 || 0)), t("winsTotal")]];
+    tiles.forEach(([v, l, hl], i) => { const tx = 70 + i * 320, ty = 680, tw = 300; rr(tx, ty + 8, tw, 160, 30, hl ? "#c99400" : "#0d1230"); rr(tx, ty, tw, 160, 30, hl ? "#ffc21a" : "#232e6e"); let vx = tx + 28; if (hl && withPics && pics[5]) { x.drawImage(pics[5], tx + 22, ty + 28, 52, 52); vx = tx + 82; } fit(v, vx, ty + 78, 58, hl ? "#141b3a" : "#fff", tx + tw - 24 - vx); x.font = `800 26px ${F}`; x.fillStyle = hl ? "#141b3a" : "#c9cbe6"; x.fillText(l, tx + 28, ty + 128); });
+    x.fillStyle = "#fff"; x.font = `48px ${T}`; x.fillText(t("topBrawlers"), 70, 920);
     const medal = ["#ffc21a", "#c9d3e6", "#e39b5b"];
     top3.forEach((b, i) => {
-      const ty = 905 + i * 106; rr(70, ty, 940, 92, 24, "#232e6e"); rr(70, ty, 10, 92, 5, medal[i]);
-      let tx = 104; if (withPics && pics[i + 1]) { x.drawImage(pics[i + 1], 98, ty + 8, 76, 76); tx = 194; }
-      const s = fmt(b.trophies); x.font = `52px ${T}`; const sw = x.measureText(s).width;
-      const p = prest(b.trophies), pw = p ? 76 : 0;
-      x.fillStyle = "#fff"; x.font = `800 40px ${F}`; let nm = `${i + 1}. ${b.nice}`; while (x.measureText(nm).width > 980 - sw - pw - 30 - tx && nm.length > 4) nm = nm.slice(0, -2) + "…"; x.fillText(nm, tx, ty + 60);
-      x.fillStyle = "#ffc21a"; x.font = `52px ${T}`; x.fillText(s, 980 - sw, ty + 64);
-      if (p) { const px = 980 - sw - pw - 6; rr(px, ty + 26, pw - 8, 42, 21, "#ff3d7f"); x.fillStyle = "#fff"; x.font = `800 26px ${F}`; x.textAlign = "center"; x.fillText("P" + p, px + (pw - 8) / 2, ty + 56); x.textAlign = "left"; }
+      const ty = 944 + i * 100; rr(70, ty, 940, 88, 24, "#232e6e"); x.save(); x.beginPath(); x.roundRect(70, ty, 940, 88, 24); x.clip(); x.fillStyle = medal[i]; x.fillRect(70, ty, 10, 88); x.restore();
+      let tx = 104; if (withPics && pics[i + 1]) { x.drawImage(pics[i + 1], 98, ty + 8, 72, 72); tx = 190; }
+      const s = fmt(b.trophies); x.font = `50px ${T}`; const sw = x.measureText(s).width, p = prest(b.trophies), pw = p ? 76 : 0;
+      x.fillStyle = "#fff"; x.font = `800 38px ${F}`; let nm = `${i + 1}. ${b.nice}`; while (x.measureText(nm).width > 980 - sw - pw - 30 - tx && nm.length > 4) nm = nm.slice(0, -2) + "…"; x.fillText(nm, tx, ty + 57);
+      x.fillStyle = "#ffc21a"; x.font = `50px ${T}`; x.fillText(s, 980 - sw, ty + 62);
+      if (p) { const px = 980 - sw - pw - 6; rr(px, ty + 24, pw - 8, 40, 20, "#ff3d7f"); x.fillStyle = "#fff"; x.font = `800 25px ${F}`; x.textAlign = "center"; x.fillText("P" + p, px + (pw - 8) / 2, ty + 53); x.textAlign = "left"; }
     });
     x.fillStyle = "#8f93b8"; x.font = `600 22px ${F}`; x.fillText(t("unofficial"), 70, H - 88);
     x.fillStyle = "#ff3d7f"; x.fillRect(0, H - 70, W, 70); x.fillStyle = "#fff"; x.font = `800 28px ${F}`; x.fillText(location.host + location.pathname, 70, H - 26);
