@@ -123,36 +123,56 @@ let selGuide = null;
 let selGame = null;
 const proData = id => { const tag = "#" + id; return got("pro:" + id, null, null, async () => { try { return await getJSON("data/pros/" + id + ".json"); } catch { if (!API()) return null; const L2 = await fetchLive(id); return { tag, name: L2.P.name, trophies: L2.P.trophies, club: L2.P.club?.name || null, clubTag: L2.P.club?.tag || null, battles: L2.battles, profile: { icon: L2.P.icon, top: [...(L2.P.brawlers || [])].sort((a, b) => b.trophies - a.trophies).slice(0, 12).map(b => ({ id: b.id, name: b.name, trophies: b.trophies, power: b.power })) }, live: true }; } }) };
 function vPro() {
-  const id = selPro, tag = "#" + id;
+  const id = selPro, tag = "#" + id, es = L() === "es";
   const f = proData(id);
-  if (f === undefined) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a>` + loadingBox();
-  if (!f) return `<a class="back" href="#pros">← ${t("tabs.pros")}</a><div class="empty">${t("proNotFound")}</div>`;
-  const bs = (f.battles || []).filter(b => b.br && (f.live || Date.now() - parseBT(b.t) < 14 * 864e5));
-  const bsLbl = f.live ? (L() === "es" ? `últimas ${bs.length} partidas` : `last ${bs.length} games`) : (L() === "es" ? `últimos 14 días · ${bs.length} partidas` : `last 14 days · ${bs.length} games`);
-  const brs = [...group(bs, b => b.br.name)].map(([n, a]) => ({ n, id: a[0].br.id, a, wr: winPct(a), tr: a[0].br.tr })).sort((x, y) => y.a.length - x.a.length);
+  // perfil completo al momento (la API da los datos de cualquier jugador; partidas: solo las 25 últimas)
+  const full = API() ? got("pfull:" + id, null, null, async () => { try { return await fetchLive(id); } catch { return null; } }) : null;
+  const back = `<a class="back" href="javascript:history.back()">← ${es ? "Volver" : "Back"}</a>`;
+  if (f === undefined && full === undefined) return back + loadingBox();
+  if (!f && !full) return back + `<div class="empty">${t("proNotFound")}</div>`;
+  const Q = full?.P || null;
+  const saved = (f?.battles || []).filter(b => b.br && Date.now() - parseBT(b.t) < 14 * 864e5);
+  const seen = new Set(saved.map(b => b.t)), allB = [...saved, ...((full?.battles || []).filter(b => b.br && !seen.has(b.t)))].sort((x, y) => parseBT(y.t) - parseBT(x.t));
+  const bs = allB, longHist = saved.length > 25;
+  const bsLbl = longHist ? (es ? `últimos 14 días · ${bs.length} partidas` : `last 14 days · ${bs.length} games`) : (es ? `últimas ${bs.length} partidas` : `last ${bs.length} games`);
+  const brs = [...group(bs, b => b.br.name)].map(([n, a]) => ({ n, id: a[0].br.id, a, wr: winPct(a) })).sort((x, y) => y.a.length - x.a.length);
   const modes = [...group(bs, modeOf)].map(([m, a]) => ({ m, a, wr: winPct(a) })).sort((x, y) => y.a.length - x.a.length);
   const st = streamOf(tag), lv = st ? (LIVE[st.ch] || (checkLive(st.ch), null)) : null;
-  const top = f.profile?.top || [];
-  const clubTag = f.profile?.clubTag || f.clubTag;
-  return `<a class="back" href="#pros">← ${t("tabs.pros")}</a>
-  <div class="bhead">${pIcon(f.profile?.icon ?? (D.rkG || []).find(p => p.tag === tag)?.icon, 96)}<div>
-    <h2>${esc(clean(f.name))}</h2>
-    <div class="chips">${f.rank ? `<span class="tag hot">#${f.rank} ${t("global")}</span>` : ""}<span class="tag">${fmt(f.trophies)} ${t("trophies")}</span>${f.club ? `<span class="tag">${clubOfLink({ tag, club: f.club, clubTag }, esc(clean(f.club)))}</span>` : ""}${f.profile?.ranked ? `<span class="tag">${esc(league(f.profile.ranked))}</span>` : ""}${lv?.live ? `<a class="tag livetag" href="https://www.twitch.tv/${esc(st.ch)}" target="_blank" rel="noopener">● ${t("liveNow")}</a>` : ""}</div>
-    <div class="row" style="justify-content:flex-start;margin-top:10px">${favBtn(tag, f.name, true)}<a class="btn" href="${esc(profileUrl(tag))}" target="_blank" rel="noopener">${t("fullProfile")} ↗</a>${st ? `<a class="btn" href="https://www.twitch.tv/${esc(st.ch)}" target="_blank" rel="noopener">Twitch: ${esc(st.ch)} ↗</a>` : ""}</div>
+  const kp = (window.CONTENT?.knownPros || []).find(k => k.tag === tag);
+  const name = Q?.name || f?.name || id, icon = Q?.icon ?? f?.profile?.icon ?? (D.rkG || []).find(p => p.tag === tag)?.icon;
+  const club = Q?.club || (f?.club ? { name: f.club, tag: f.profile?.clubTag || f.clubTag } : null);
+  const rk = Q?.ranked || (f?.profile?.ranked ? { name: f.profile.ranked, rank: f.profile.rankedRank, elo: f.profile.elo } : null);
+  const myBr = (Q?.brawlers || []).map(b => ({ ...b, nice: pretty(b.name) }));
+  const topB = myBr.length ? [...myBr].sort((a, b) => b.trophies - a.trophies).slice(0, 12) : (f?.profile?.top || []);
+  const totP = Q?.totalPrestige ?? (myBr.length ? myBr.reduce((s, b) => s + prest(b.trophies), 0) : null);
+  const wins = Q ? (Q.wins3v3 || 0) + (Q.soloWins || 0) + (Q.duoWins || 0) : null;
+  const tiles = [[Q?.trophies ?? f?.trophies, es ? "Copas" : "Trophies", true], [Q?.highestTrophies, es ? "Récord de copas" : "Best trophies"], [totP, es ? "Prestigios totales" : "Total prestige"], [wins, es ? "Victorias totales" : "Total wins"], [myBr.length ? `${myBr.length}` : null, es ? "Brawlers" : "Brawlers"]].filter(x => x[0] != null);
+  // comparación conmigo
+  const me = P && cur() && cur() !== tag ? P : null, myList = me ? brawlers() : [];
+  const cmpRows = me && Q ? [[es ? "Copas" : "Trophies", me.trophies, Q.trophies], [es ? "Elo" : "Elo", me.ranked?.elo, Q.ranked?.elo], [es ? "Prestigios" : "Prestige", me.totalPrestige ?? myList.reduce((s, b) => s + prest(b.trophies), 0), totP], [es ? "Brawlers al 11" : "Brawlers at 11", myList.filter(b => b.power >= 11).length, myBr.filter(b => b.power >= 11).length], [es ? "Victorias" : "Wins", (me.wins3v3 || 0) + (me.soloWins || 0) + (me.duoWins || 0), wins], [es ? "Nivel" : "Level", me.expLevel, Q.expLevel]].filter(r => r[1] != null && r[2] != null) : [];
+  return `${back}
+  <div class="bhead">${pIcon(icon, 96)}<div>
+    <h2>${esc(clean(name))}${kp ? ` <span class="tag p tteam">${esc(kp.team || "Pro")}</span>` : ""}</h2>
+    <div class="chips">${f?.rank ? `<span class="tag hot">#${f.rank} ${t("global")}</span>` : ""}<span class="tag">${esc(tag)}</span>${rk?.name ? `<span class="prk">${leagueImg(rk, 22)}<b>${esc(league(rk.name))}</b>${rk.elo != null ? ` · ${fmt(rk.elo)} elo` : ""}</span>` : ""}${club ? `<span class="tag">${clubOfLink({ tag, club: club.name, clubTag: club.tag }, esc(clean(club.name)))}</span>` : ""}${Q?.expLevel ? `<span class="tag">${es ? "Nivel" : "Level"} ${fmt(Q.expLevel)}</span>` : ""}${lv?.live ? `<span class="tag hot">● ${t("liveNow")}</span>` : ""}</div>
+    ${rk?.bestName ? `<p class="muted small" style="margin:6px 0 0">${es ? "Mejor de la temporada" : "Season best"}: <b>${esc(league(rk.seasonBest || rk.bestName))}</b> · ${es ? "Mejor de siempre" : "All-time best"}: <b>${esc(league(rk.bestName))}</b>${rk.bestElo ? ` (${fmt(rk.bestElo)} elo)` : ""}</p>` : ""}
+    <div class="row" style="justify-content:flex-start;margin-top:10px">${favBtn(tag, name, true)}<a class="btn" href="${esc(profileUrl(tag))}" target="_blank" rel="noopener">${t("fullProfile")} ↗</a>${st ? `<a class="btn" href="https://www.twitch.tv/${esc(st.ch)}" target="_blank" rel="noopener">Twitch ↗</a>` : ""}</div>
   </div></div>
-  <div class="cols">
+  ${tiles.length ? `<div class="stats ptiles">${tiles.map(([v, l, hl]) => `<div class="st${hl ? " hl" : ""}"><b>${typeof v === "number" ? fmt(v) : esc(v)}</b><span>${l}</span></div>`).join("")}</div>` : ""}
+  <div class="cols" style="margin-top:20px">
     <div class="box"><h3>${t("proPlays", { n: bsLbl })}</h3>
       ${brs.length ? brs.slice(0, 10).map(x => hbar(pretty(x.n), x.wr, x.wr + " %", x.a.length, brLink({ id: x.id }, brImg({ id: x.id, name: x.n }, 24)))).join("") : `<p class="muted">${t("noProBattles")}</p>`}
       ${modes.length ? `<h3 style="margin-top:16px">${t("byMode")}</h3>` + modes.slice(0, 6).map(x => hbar(modeName(x.m), x.wr, x.wr + " %", x.a.length, modeIcon(x.m, 20))).join("") : ""}
+      ${!longHist ? `<p class="muted small">${es ? "El juego solo da las 25 últimas partidas de cada jugador; de los pros y de quien guarda su historial, la app tiene más." : "The game only gives each player's last 25 games; for pros and people who save their history the app has more."}</p>` : ""}
     </div>
     <div class="box"><h3>${t("proTopBrawlers")}</h3>
-      ${top.length ? `<div class="chips">${top.map(b => brLink(b, `<span class="bchip">${brImg(b, 34)}<span><b>${esc(pretty(b.name))}</b><small>${fmt(b.trophies)} · P${prest(b.trophies)}</small></span></span>`)).join("")}</div>` : `<p class="muted">${t("proTopSoon")}</p>`}
+      ${topB.length ? `<div class="chips">${topB.map(b => brLink(b, `<span class="bchip">${brImg(b, 34)}<span><b>${esc(pretty(b.name))}</b><small>${fmt(b.trophies)}${b.power ? ` · ${es ? "nv." : "lvl"} ${b.power}` : ""}${prest(b.trophies) ? ` · P${prest(b.trophies)}` : ""}</small></span></span>`)).join("")}</div>` : `<p class="muted">—</p>`}
       <h3 style="margin-top:16px">${t("lastGames")}</h3>
       ${bs.length ? `<ul class="ev">${bs.slice(0, 8).map(b => gameRow(b, id)).join("")}</ul>` : `<p class="muted">—</p>`}
     </div>
   </div>
+  ${cmpRows.length ? `<div class="box" style="margin-top:20px"><h3>${es ? "Tú frente a" : "You vs"} ${esc(clean(name))}</h3><table class="tbl vstbl"><thead><tr><th>${es ? "Tú" : "You"}</th><th></th><th>${esc(clean(name))}</th></tr></thead><tbody>${cmpRows.map(([l, a, b]) => `<tr><td class="${a > b ? "up" : ""}">${fmt(a)}</td><th>${l}</th><td class="${b > a ? "up" : ""}">${fmt(b)}</td></tr>`).join("")}</tbody></table></div>` : ""}
   <div class="box" style="margin-top:20px"><h3>${t("linkStream")}</h3>
-    <form class="addrow" id="linkstream" data-tag="${esc(tag)}" data-name="${esc(clean(f.name))}"><input id="linkch" placeholder="${esc(t("twitchUser"))}" value="${esc(st?.ch || "")}" aria-label="${esc(t("twitchUser"))}" autocomplete="off"><button class="pri">${t("save")}</button></form>
+    <form class="addrow" id="linkstream" data-tag="${esc(tag)}" data-name="${esc(clean(name))}"><input id="linkch" placeholder="${esc(t("twitchUser"))}" value="${esc(st?.ch || "")}" aria-label="${esc(t("twitchUser"))}" autocomplete="off"><button class="pri">${t("save")}</button></form>
     <p class="muted small">${t("linkStreamNote")}</p></div>`;
 }
 

@@ -53,7 +53,7 @@ function vPerfil() {
   const owned = list.length, total = cat.length || null;
   const pr = { 0: 0, 1: 0, 2: 0, 3: 0 };
   for (const b of list) pr[Math.min(3, prest(b.trophies))]++;
-  const top = [...list].sort((a, b) => b.trophies - a.trophies).slice(0, 5);
+  const top = [...list].sort((a, b) => b.trophies - a.trophies).slice(0, 6);
   const streakNow = list.filter(b => (b.streak || 0) > 0).sort((a, b) => b.streak - a.streak).slice(0, 10);
   const streakMax = list.filter(b => b.maxStreak).sort((a, b) => b.maxStreak - a.maxStreak).slice(0, 10);
   const pw = Array.from({ length: 11 }, (_, i) => list.filter(b => b.power === i + 1).length), pwMax = Math.max(1, ...pw);
@@ -98,13 +98,13 @@ function vPerfil() {
     <div class="pair">
     <div class="box"><h3>${t("topBrawlers")}</h3>${top.map((b, i) => row(`${brN(b, `<span class="cell-i">${brImg(b, 30)}${i + 1}. ${esc(b.nice)}</span>`)}${prest(b.trophies) ? `<span class="tag p">P${prest(b.trophies)}</span>` : ""}`, fmt(b.trophies))).join("")}</div>
   <div class="box"><h3>${t("moreData")}</h3><div class="mdata vlist">${recordChips()}
-    <span class="pchip">${t("level")} <b>${fmt(P.expLevel)}</b>${P.expPoints != null ? ` <small class="muted">${fmt(P.expPoints)} XP</small>` : ""}</span>
-    ${P.fameTier ? `<span class="pchip">${t("fame")} <b>${esc(pretty(P.fameTier))}</b>${P.fame ? ` · ${fmt(P.fame)}` : ""}</span>` : ""}
-    <span class="pchip">${t("brawlersMax")} <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
-    <span class="pchip">${t("trophiesAvg")} <b>${fmt(Math.round(P.trophies / Math.max(1, owned)))}</b></span>
-    ${P.records?.robo ? `<span class="pchip">${t("recRobo")} <b>${mmss(P.records.robo)}</b></span>` : ""}${P.records?.bigBrawler ? `<span class="pchip">${t("recBig")} <b>${mmss(P.records.bigBrawler)}</b></span>` : ""}
+    <span class="pchip">${ui("xp", 20)}<span class="lbl">${L() === "es" ? "Nivel" : "Level"}</span> <b>${fmt(P.expLevel)}</b></span>
+    ${P.fameTier ? `<span class="pchip">${fameIco(P.fameTier, 20)}<span class="lbl">${t("fame")}</span> <b>${esc(fameName(P.fameTier))}</b></span>` : ""}
+    <span class="pchip">${ui("bolt", 20)}<span class="lbl">${t("brawlersMax")}</span> <b>${list.filter(b => b.power >= 11).length}/${owned}</b></span>
+    <span class="pchip">${ui("trophy", 20)}<span class="lbl">${t("trophiesAvg")}</span> <b>${fmt(Math.round(P.trophies / Math.max(1, owned)))}</b></span>
+    ${P.records?.robo ? `<span class="pchip">${ui("robo", 20)}<span class="lbl">${t("recRobo")}</span> <b>${mmss(P.records.robo)}</b></span>` : ""}${P.records?.bigBrawler ? `<span class="pchip">${ui("sword", 20)}<span class="lbl">${t("recBig")}</span> <b>${mmss(P.records.bigBrawler)}</b></span>` : ""}
     ${P.champ ? `<span class="pchip">✓ ${t("champ")}</span>` : ""}
-    ${P.nameColor ? `<span class="pchip">${t("nameColor")} <span class="swatch" style="background:${esc("#" + String(P.nameColor).slice(-6))}"></span></span>` : ""}
+    ${P.nameColor ? `<span class="pchip"><span class="swatch big" style="background:${esc("#" + String(P.nameColor).slice(-6))}"></span><span class="lbl">${t("nameColor")}</span></span>` : ""}
   </div></div>
     </div>
     <div class="box"><div class="stk2"><div><h3 class="ihead">${ui("fire", 22)} ${t("streaksNow")}</h3>${streakNow.length ? streakNow.slice(0, window.stkMore ? 10 : 5).map(b => row(brN(b, `<span class="cell-i">${brImg(b, 28)}${esc(b.nice)}</span>`), b.streak)).join("") : `<p class="muted">—</p>`}
@@ -267,11 +267,16 @@ function rivalTips(list, { gP, hard, avgW }) {
   return `<h4 style="margin:16px 0 6px">${ui("tip")} ${t("tipsT")}</h4><ul class="tipl">${tips.map(x => `<li><span class="ti">${x.i}</span><div><b>${x.h}</b><p>${x.b}</p></div></li>`).join("")}</ul>`;
 }
 
+// fama: nombre bonito ("Alien Fame II" → "Fama Alienígena II") y su pin oficial
+const FAME_ES = { global: "Global", lunar: "Lunar", solar: "Solar", meteoric: "Meteórica", martian: "Marciana", saturnian: "Saturnal", alien: "Alienígena", starr: "Starr Force" };
+const fameKey = x => { const w = String(x || "").toLowerCase(); return Object.keys(FAME_ES).find(k => w.includes(k)) || null; };
+const fameIco = (x, n = 20) => { const k = fameKey(x); return k ? ui("fame_" + k, n) : ""; };
+function fameName(x) { const k = fameKey(x), roman = (String(x).match(/\b([ivx]+)\s*$/i) || [])[1]?.toUpperCase() || ""; if (!k) return pretty(x); return L() === "es" ? `${FAME_ES[k]}${roman ? " " + roman : ""}` : `${k === "starr" ? "Starr Force" : k[0].toUpperCase() + k.slice(1)}${roman ? " " + roman : ""}`; }
 function recordChips() {
   const es = L() === "es", l = [...battles].filter(b => b.t).sort((a, b) => parseBT(a.t) - parseBT(b.t));
   let best = 0, run = 0; for (const b of l) { if (isWin(b)) { run++; best = Math.max(best, run); } else if (b.result !== "draw") run = 0; }
   const out = [];
-  if (best >= 3) out.push(`<span class="pchip" title="${es ? "En tus partidas guardadas (hasta 60 días)" : "In your saved games (up to 60 days)"}">${es ? "Mejor racha de victorias" : "Best win streak"} <b>${best}</b></span>`);
+  if (best >= 3) out.push(`<span class="pchip" title="${es ? "En tus partidas guardadas (hasta 60 días)" : "In your saved games (up to 60 days)"}">${ui("fire", 20)}<span class="lbl">${es ? "Mejor racha de victorias" : "Best win streak"}</span> <b>${best}</b></span>`);
   return out.join("");
 }
 function matesBox(sel) {
