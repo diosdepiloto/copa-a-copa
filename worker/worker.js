@@ -6,7 +6,7 @@
 // a este worker con el nombre FOLLOW (Workers > tu worker > Settings > Bindings > KV).
 // Así la web puede apuntar a los jugadores que lo pidan y la actualización
 // automática les guarda las partidas cada 20 minutos (se borran a los 30 días sin entrar).
-const ALLOWED = ["https://youniversesvideo.github.io"]; // dominios que pueden usarlo
+const ALLOWED = ["https://diosdepiloto.github.io", "https://youniversesvideo.github.io"]; // dominios que pueden usarlo
 const UPSTREAM = "https://bsproxy.royaleapi.dev/v1";    // proxy con IP fija (45.79.218.79)
 const TTL = 60_000;                                     // 1 min de caché para no gastar peticiones
 const FOLLOW_DAYS = 30;                                 // se deja de seguir tras 30 días sin entrar

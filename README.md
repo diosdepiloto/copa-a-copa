@@ -2,7 +2,7 @@
 
 **Web gratuita de fans para seguir tus copas de Brawl Stars y mejorar tus partidas.** Se usa desde el navegador o se instala como app en el móvil. En español e inglés.
 
-👉 **https://youniversesvideo.github.io/copa-a-copa/**
+👉 **https://diosdepiloto.github.io/copa-a-copa/**
 
 Sin registro, sin anuncios y sin cookies de seguimiento. Solo necesitas tu tag del juego.
 
@@ -43,7 +43,7 @@ Sin registro, sin anuncios y sin cookies de seguimiento. Solo necesitas tu tag d
 
 - Tus metas, tareas y ajustes se guardan **solo en tu dispositivo**.
 - La web solo usa datos públicos del juego. Si activas **Guardar tu historial**, tus partidas se guardan en el servidor de la app; puedes desactivarlo en **Ajustes** y se borra todo, y si pasas 30 días sin entrar se borra solo.
-- Si no quieres que tu tag aparezca en las estadísticas de la comunidad, o encuentras un fallo, abre una [issue](https://github.com/youniversesvideo/copa-a-copa/issues).
+- Si no quieres que tu tag aparezca en las estadísticas de la comunidad, o encuentras un fallo, abre una [issue](https://github.com/diosdepiloto/copa-a-copa/issues).
 
 El detalle completo está en la web, en **Legal, privacidad y fuentes** (al pie de la página).
 

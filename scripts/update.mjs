@@ -297,7 +297,7 @@ function sections(w) {
 
 // ── Wiki en español (nombres y textos oficiales, versión de España) ──
 const WIKI_ES = "https://brawlstars.fandom.com/es/api.php";
-const UA = { headers: { "User-Agent": "CopaACopa/1.0 (fan site; github.com/youniversesvideo/copa-a-copa)" } };
+const UA = { headers: { "User-Agent": "CopaACopa/1.0 (fan site; github.com/diosdepiloto/copa-a-copa)" } };
 // Contenido del primer {{Expresión|...}} (la variante de España); quita plantillas internas como {{CI|Colt|}}.
 function expr(seg) {
   const i = seg.search(/\{\{\s*Expresi[oó]n\s*\|/i); if (i < 0) return null;
@@ -471,7 +471,7 @@ async function updateWiki() {
   for (let i = 0; i < names.length; i += 40) {
     const chunk = names.slice(i, i + 40);
     const u = `${WIKI}?action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&format=json&formatversion=2&titles=${encodeURIComponent(chunk.join("|"))}`;
-    const res = await fetch(u, { headers: { "User-Agent": "CopaACopa/1.0 (fan site; github.com/youniversesvideo/copa-a-copa)" } });
+    const res = await fetch(u, { headers: { "User-Agent": "CopaACopa/1.0 (fan site; github.com/diosdepiloto/copa-a-copa)" } });
     if (!res.ok) throw new Error("wiki " + res.status);
     const d = await res.json();
     const redir = new Map([...(d.query.normalized || []), ...(d.query.redirects || [])].map(r => [r.to, r.from]));

@@ -566,7 +566,7 @@ const LEGAL = {
     <li>No se cobra nada, no hay publicidad y no se venden ventajas.</li>
     <li>Úsala para consultar y mejorar tu juego, no para acosar, señalar o suplantar a otros jugadores.</li>
     <li>El código es abierto en GitHub. Si eres titular de algún contenido y quieres que se retire, abre un aviso en el repositorio y se retirará.</li></ul>
-    <p class="muted small">Contacto: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Última actualización: 13 de diciembre de 2026.</p></div>`,
+    <p class="muted small">Contacto: <a href="https://github.com/diosdepiloto/copa-a-copa/issues" target="_blank" rel="noopener">github.com/diosdepiloto/copa-a-copa/issues</a> · Última actualización: 13 de diciembre de 2026.</p></div>`,
   en: `<h2>Legal, privacy and sources</h2>
   <div class="box legal"><h3>Notice</h3><p>Cup by Cup is a free, non-commercial fan-made site. <b>It is not affiliated with, endorsed, sponsored or approved by Supercell</b>, and Supercell is not responsible for it. Brawl Stars and its names, characters, images and other material belong to Supercell and are used, unmodified, under its <a href="https://www.supercell.com/fan-content-policy" target="_blank" rel="noopener">Fan Content Policy</a>.</p></div>
   <div class="box legal"><h3>Third-party services</h3><p class="muted small">Cup by Cup relies on these services. If one fails or changes, the part that depends on it may disappear or lag behind.</p><ul>
@@ -599,7 +599,7 @@ const LEGAL = {
     <li>Nothing is charged, there are no ads and no advantages are sold.</li>
     <li>Use it to check and improve your play, not to harass, call out or impersonate other players.</li>
     <li>The code is open on GitHub. If you own any content and want it removed, open an issue in the repository and it will be taken down.</li></ul>
-    <p class="muted small">Contact: <a href="https://github.com/youniversesvideo/copa-a-copa/issues" target="_blank" rel="noopener">github.com/youniversesvideo/copa-a-copa/issues</a> · Last updated: 13 December 2026.</p></div>`
+    <p class="muted small">Contact: <a href="https://github.com/diosdepiloto/copa-a-copa/issues" target="_blank" rel="noopener">github.com/diosdepiloto/copa-a-copa/issues</a> · Last updated: 13 December 2026.</p></div>`
 };
 const vLegal = () => LEGAL[L()] || LEGAL.es;
 
