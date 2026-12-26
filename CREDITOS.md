@@ -1,12 +1,10 @@
 # Copa a Copa · licencia y créditos
 
-El código de Copa a Copa es software libre: puedes usarlo, estudiarlo, modificarlo y compartirlo bajo los términos de la [GNU General Public License, versión 3 o posterior](LICENSE). Si distribuyes una versión modificada, también debe ser software libre bajo la misma licencia y con su código disponible.
-
-Copyright © 2026 diosdepiloto. El nombre, el logotipo y la marca Copa a Copa y diosdepiloto no forman parte de la licencia: no se pueden usar sin permiso (por ejemplo, para presentar como oficial una versión modificada).
+Copyright © 2026 diosdepiloto. **Todos los derechos reservados.** Puedes usar la app gratis. El código está publicado para que se pueda ver, pero no se puede copiar, modificar ni distribuir sin permiso. El nombre, el logotipo y la marca Copa a Copa y diosdepiloto tampoco se pueden usar sin permiso.
 
 Lo de terceros conserva su propia licencia:
 
-- Las imágenes y datos del juego son © Supercell y se usan según su [Política de contenido de fans](https://www.supercell.com/fan-content-policy): no están incluidos en la GPL.
+- Las imágenes y datos del juego son © Supercell y se usan según su [Política de contenido de fans](https://www.supercell.com/fan-content-policy).
 - Tipografías de `site/fonts/`: Lilita One, Nunito (SIL Open Font License 1.1). El texto de cada licencia, con su autor, está en `site/fonts/licencias/`.
 
 ## Contenido de fans

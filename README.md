@@ -15,7 +15,7 @@ Sigue tus copas y mejora tus partidas. Sin registro y sin anuncios.<br>
 
 <div align="center">
 
-<sub>© 2026 [diosdepiloto](https://diosdepiloto.github.io) · Código [GPL-3.0](LICENSE) · [Créditos](CREDITOS.md)<br>
+<sub>© 2026 [diosdepiloto](https://diosdepiloto.github.io) · Todos los derechos reservados · [Créditos](CREDITOS.md)<br>
 Este contenido no está afiliado, respaldado, patrocinado ni aprobado específicamente por Supercell, y Supercell no se hace responsable de él. Para más información, consulta la [Política de contenido de fans de Supercell](https://www.supercell.com/fan-content-policy).</sub>
 
 </div>
